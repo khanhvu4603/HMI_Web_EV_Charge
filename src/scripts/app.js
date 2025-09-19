@@ -46,7 +46,7 @@ document.getElementById('btnRight').addEventListener('click', ()=> toast('Phải
 
 // Navigation functions
 function goToTTQuaApp() {
-    window.location.href = 'TTQuaApp.html';
+    window.location.href = 'pages/TTQuaApp.html';
 }
 
 function goToHome() {
@@ -54,11 +54,11 @@ function goToHome() {
 }
 
 function goToTTTrucTiep() {
-    window.location.href = 'TTTrucTiep.html';
+    window.location.href = 'pages/TTTrucTiep.html';
 }
 
 function goToThongTin() {
-    window.location.href = 'ThongTin.html';
+    window.location.href = 'pages/ThongTin.html';
 }
 
 // App Guide page navigation
