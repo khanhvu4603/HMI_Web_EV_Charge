@@ -1,0 +1,39 @@
+{
+  "name": "ev-hmi-173x108-v2",
+  "version": "2.0.0",
+  "description": "EV HMI 173x108 v2 - Màn hình thanh toán tự động cho trạm sạc xe điện",
+  "main": "src/index.html",
+  "scripts": {
+    "start": "npx http-server . -p 8080 -o",
+    "dev": "npx live-server --port=8080 --open=src/index.html",
+    "build": "echo 'No build process needed for static HTML/CSS/JS'",
+    "serve": "npx http-server . -p 3000"
+  },
+  "keywords": [
+    "ev",
+    "hmi",
+    "charging",
+    "station",
+    "payment",
+    "interface",
+    "neumorphism",
+    "173x108"
+  ],
+  "author": "SOLARZ Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/khanhvu4603/HMI_Web_EV_Charge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/khanhvu4603/HMI_Web_EV_Charge/issues"
+  },
+  "homepage": "https://github.com/khanhvu4603/HMI_Web_EV_Charge#readme",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EV HMI 173×108mm</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="panel">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-box">
+          <img id="brandLogo" src="images/logo.png" alt="RABBIT EV" />
+        </div>
+      </div>
+      <h1 class="headline">Xin chào quý khách thân yêu</h1>
+      <div class="clock" id="clock">--:--:--</div>
+    </header>
+
+    <main class="content">
+      <article class="card" data-port="A" data-type="AC" data-power="22kW">
+        <div class="corner">A</div>
+        <div class="content-main">
+          <div class="spec">
+            <div class="title">AC</div>
+            <div class="value">22kW</div>
+            <div class="connector-type">TYPE2</div>
+          </div>
+          <figure class="figure">
+            <img src="assets/AC_sung.png" alt="Đầu sạc AC Type 2" onerror="this.src='AC_sung.png'"/>
+          </figure>
+        </div>
+        <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
+        <div class="card-buttons" id="cardAButtons" style="display: none;">
+          <button class="card-btn" onclick="handleDirectPayment('A')">Sạc thanh toán trực tiếp</button>
+          <button class="card-btn" onclick="handleAppPayment()">Sạc qua app Rabbit EVC</button>
+        </div>
+        
+        <!-- Modal thanh toán trực tiếp cho Card A -->
+        <div class="card-payment-modal" id="cardAPaymentModal" style="display: none;">
+          <div class="card-modal-content">
+            <div class="card-modal-header">
+              <h3>THANH TOÁN TRỰC TIẾP</h3>
+              <button class="card-close-btn" onclick="closeCardPaymentModal('A')">&times;</button>
+            </div>
+            
+            <div class="card-modal-body">
+              <div class="card-charging-info">
+                <h4>CHI PHÍ SẠC</h4>
+                <div class="card-price-display">6.000đ/Kwh</div>
+              </div>
+              
+              <div class="card-input-section">
+                <input 
+                  type="text" 
+                  id="cardAAmountInput" 
+                  placeholder="Nhập số tiền mà quý khách muốn nạp"
+                  class="card-amount-input"
+                  readonly
+                  onclick="showVirtualKeyboard('A')"
+                />
+                <div class="virtual-keyboard" id="cardAKeyboard" style="display: none;">
+                  <div class="keyboard-row keyboard-row-numbers">
+                    <button class="keyboard-key" onclick="inputNumber('A', '1')">1</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '2')">2</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '3')">3</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '4')">4</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '5')">5</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '6')">6</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '7')">7</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '8')">8</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '9')">9</button>
+                    <button class="keyboard-key" onclick="inputNumber('A', '0')">0</button>
+                  </div>
+                  <div class="keyboard-row keyboard-row-controls">
+                    <button class="keyboard-key keyboard-key-backspace" onclick="backspaceInput('A')">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+                      </svg>
+                    </button>
+                    <button class="keyboard-key keyboard-key-clear" onclick="clearInput('A')">Xóa</button>
+                    <button class="keyboard-key keyboard-key-enter" onclick="hideVirtualKeyboard('A')">Enter</button>
+                  </div>
+                  <div class="keyboard-row keyboard-row-close">
+                    <button class="keyboard-key keyboard-key-close" onclick="hideVirtualKeyboard('A')">Đóng</button>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card-modal-buttons">
+                <button class="card-modal-btn card-modal-btn-cancel" onclick="closeCardPaymentModal('A')">Hủy</button>
+                <button class="card-modal-btn card-modal-btn-confirm" onclick="confirmCardDirectPayment('A')">Xác nhận</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-port="B" data-type="DC" data-power="30kW">
+        <div class="corner">B</div>
+        <div class="content-main">
+          <div class="spec">
+            <div class="title">DC</div>
+            <div class="value">30kW</div>
+            <div class="connector-type">CCS2</div>
+          </div>
+          <figure class="figure">
+            <img src="assets/DC_sung.png" alt="Đầu sạc DC CCS" onerror="this.src='DC_sung.png'"/>
+          </figure>
+        </div>
+        <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
+        <div class="card-buttons" id="cardBButtons" style="display: none;">
+          <button class="card-btn" onclick="handleDirectPayment('B')">Sạc thanh toán trực tiếp</button>
+          <button class="card-btn" onclick="handleAppPayment()">Sạc qua app Rabbit EVC</button>
+        </div>
+        
+        <!-- Modal thanh toán trực tiếp cho Card B -->
+        <div class="card-payment-modal" id="cardBPaymentModal" style="display: none;">
+          <div class="card-modal-content">
+            <div class="card-modal-header">
+              <h3>THANH TOÁN TRỰC TIẾP</h3>
+              <button class="card-close-btn" onclick="closeCardPaymentModal('B')">&times;</button>
+            </div>
+            
+            <div class="card-modal-body">
+              <div class="card-charging-info">
+                <h4>CHI PHÍ SẠC</h4>
+                <div class="card-price-display">6.000đ/Kwh</div>
+              </div>
+              
+              <div class="card-input-section">
+                <input 
+                  type="text" 
+                  id="cardBAmountInput" 
+                  placeholder="Nhập số tiền mà quý khách muốn nạp"
+                  class="card-amount-input"
+                  readonly
+                  onclick="showVirtualKeyboard('B')"
+                />
+                <div class="virtual-keyboard" id="cardBKeyboard" style="display: none;">
+                  <div class="keyboard-row keyboard-row-numbers">
+                    <button class="keyboard-key" onclick="inputNumber('B', '1')">1</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '2')">2</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '3')">3</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '4')">4</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '5')">5</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '6')">6</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '7')">7</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '8')">8</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '9')">9</button>
+                    <button class="keyboard-key" onclick="inputNumber('B', '0')">0</button>
+                  </div>
+                  <div class="keyboard-row keyboard-row-controls">
+                    <button class="keyboard-key keyboard-key-backspace" onclick="backspaceInput('B')">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+                      </svg>
+                    </button>
+                    <button class="keyboard-key keyboard-key-clear" onclick="clearInput('B')">Xóa</button>
+                    <button class="keyboard-key keyboard-key-enter" onclick="hideVirtualKeyboard('B')">Enter</button>
+                  </div>
+                  <div class="keyboard-row keyboard-row-close">
+                    <button class="keyboard-key keyboard-key-close" onclick="hideVirtualKeyboard('B')">Đóng</button>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card-modal-buttons">
+                <button class="card-modal-btn card-modal-btn-cancel" onclick="closeCardPaymentModal('B')">Hủy</button>
+                <button class="card-modal-btn card-modal-btn-confirm" onclick="confirmCardDirectPayment('B')">Xác nhận</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <button class="btn" id="btnLeft" onclick="goToThongTin()">
+        <span class="text">Thông tin trạm sạc</span>
+      </button>
+      <button class="btn" id="btnMid" onclick="goToTTQuaApp()">
+        <span class="text">Hướng dẫn thanh toán qua app</span>
+      </button>
+      <button class="btn" id="btnRight" onclick="goToTTTrucTiep()">
+        <span class="text">Hướng dẫn thanh toán trực tiếp</span>
+      </button>
+    </footer>
+    
+    <!-- Test buttons for debugging -->
+    <div style="position: fixed; top: 10px; right: 10px; z-index: 9999; background: rgba(0,0,0,0.8); color: white; padding: 10px; border-radius: 5px;">
+      <div>Test: <button onclick="toggleCardAButtons()" style="margin: 2px; padding: 5px;">Card A</button></div>
+      <div>Test: <button onclick="toggleCardBButtons()" style="margin: 2px; padding: 5px;">Card B</button></div>
+      <div>Test: <button onclick="resetAllCards()" style="margin: 2px; padding: 5px;">Reset</button></div>
+      <div>Keyboard: <button onclick="testKeyboard()" style="margin: 2px; padding: 5px;">Test Keys</button></div>
+      <div>Virtual KB: <button onclick="testVirtualKeyboard()" style="margin: 2px; padding: 5px;">Test KB</button>
+                      <button onclick="showVirtualKeyboard('A')" style="margin: 2px; padding: 5px;">KB A</button>
+                      <button onclick="showVirtualKeyboard('B')" style="margin: 2px; padding: 5px;">KB B</button></div>
+      <div>Phím: <button onclick="testKey1()" style="margin: 2px; padding: 5px;">1</button>
+                <button onclick="testKey2()" style="margin: 2px; padding: 5px;">2</button>
+                <button onclick="testKey0()" style="margin: 2px; padding: 5px;">0</button></div>
+      <div style="font-size: 12px; margin-top: 5px; color: #1cbd1c;">Nhấn phím 0,1,2 trên bàn phím</div>
+    </div>
+  </div>
+
+
+  <script src="app.js"></script>
+</body>
+</html>
