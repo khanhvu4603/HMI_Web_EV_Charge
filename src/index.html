@@ -28,7 +28,7 @@
             <div class="connector-type">TYPE2</div>
           </div>
           <figure class="figure">
-            <img src="../assets/AC_sung.png" alt="Đầu sạc AC Type 2" onerror="this.src='../assets/AC_sung.png'"/>
+            <img src="assets/AC_sung.png" alt="Đầu sạc AC Type 2" onerror="this.src='assets/AC_sung.png'"/>
           </figure>
         </div>
         <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
@@ -59,6 +59,7 @@
                   class="card-amount-input"
                   readonly
                   onclick="showVirtualKeyboard('A')"
+                  onkeypress="handleInputKeyPress('A', event)"
                 />
                 <div class="virtual-keyboard" id="cardAKeyboard" style="display: none;">
                   <div class="keyboard-row keyboard-row-numbers">
@@ -106,7 +107,7 @@
             <div class="connector-type">CCS2</div>
           </div>
           <figure class="figure">
-            <img src="../assets/DC_sung.png" alt="Đầu sạc DC CCS" onerror="this.src='../assets/DC_sung.png'"/>
+            <img src="assets/DC_sung.png" alt="Đầu sạc DC CCS" onerror="this.src='assets/DC_sung.png'"/>
           </figure>
         </div>
         <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
@@ -137,6 +138,7 @@
                   class="card-amount-input"
                   readonly
                   onclick="showVirtualKeyboard('B')"
+                  onkeypress="handleInputKeyPress('B', event)"
                 />
                 <div class="virtual-keyboard" id="cardBKeyboard" style="display: none;">
                   <div class="keyboard-row keyboard-row-numbers">
@@ -205,6 +207,74 @@
   </div>
 
 
+  <!-- Include QR.js library for QR code generation -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script>
+    // Kiểm tra QRCode.js đã load chưa
+    window.addEventListener('load', function() {
+      console.log('Checking QRCode.js availability...');
+      console.log('QRCode type:', typeof QRCode);
+      console.log('QRCode object:', QRCode);
+      
+      if (typeof QRCode === 'undefined') {
+        console.error('QRCode.js failed to load!');
+        // Thử load lại với timeout
+        setTimeout(() => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
+          script.onload = function() {
+            console.log('QRCode.js loaded successfully on retry');
+            console.log('QRCode type after retry:', typeof QRCode);
+            // Test QR generation sau khi load
+            if (typeof QRCode !== 'undefined') {
+              console.log('QRCode is now available for use');
+            }
+          };
+          script.onerror = function() {
+            console.error('QRCode.js failed to load on retry');
+            console.log('Will use fallback QR display');
+          };
+          document.head.appendChild(script);
+        }, 1000);
+      } else {
+        console.log('QRCode.js loaded successfully');
+        console.log('QRCode methods:', Object.keys(QRCode));
+      }
+    });
+    
+    // Test QRCode availability sau 3 giây
+    setTimeout(() => {
+      console.log('Final QRCode check:', typeof QRCode !== 'undefined' ? 'Available' : 'Not Available');
+    }, 3000);
+  </script>
+  
+  <!-- Fallback QRCode.js từ CDN khác -->
+  <script>
+    // Nếu QRCode.js không load, thử CDN khác
+    setTimeout(() => {
+      if (typeof QRCode === 'undefined') {
+        console.log('Trying alternative QRCode.js CDN...');
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js';
+        script.onload = function() {
+          console.log('Alternative QRCode.js loaded successfully');
+          console.log('QRCode type:', typeof QRCode);
+        };
+        script.onerror = function() {
+          console.error('Alternative QRCode.js also failed to load');
+        };
+        document.head.appendChild(script);
+      }
+    }, 5000);
+  </script>
+  
+  <!-- Include configuration and API scripts first -->
+  <script src="scripts/config.js"></script>
+  <script src="scripts/api.js"></script>
+  <script src="scripts/plc-websocket.js"></script>
+  
+  <!-- QR Code handlers - Removed as files don't exist -->
+  
   <script src="scripts/app.js"></script>
 </body>
 </html>

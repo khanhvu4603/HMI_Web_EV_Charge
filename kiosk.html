@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV HMI Kiosk Mode</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .kiosk-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .kiosk-frame {
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            background: white;
+            transform: scale(1);
+            transform-origin: top left;
+        }
+        
+        .kiosk-controls {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        
+        .kiosk-controls button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        
+        .kiosk-controls button:hover {
+            background: #45a049;
+        }
+        
+        .kiosk-controls button.danger {
+            background: #f44336;
+        }
+        
+        .kiosk-controls button.danger:hover {
+            background: #da190b;
+        }
+        
+        .status {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <div class="kiosk-container">
+        <iframe id="hmiFrame" class="kiosk-frame" src=""></iframe>
+    </div>
+    
+    <div class="kiosk-controls">
+        <div>KIOSK MODE</div>
+        <button onclick="refreshHMI()">🔄 Refresh</button>
+        <button onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        <button onclick="openDevTools()">🔧 Dev Tools</button>
+        <button onclick="exitKiosk()" class="danger">❌ Exit</button>
+    </div>
+    
+    <div class="status" id="status">
+        Status: Ready | F11: Fullscreen | ESC: Exit
+    </div>
+
+    <script>
+        // Kiosk mode functionality
+        let isFullscreen = false;
+        let isKioskMode = true;
+        
+        // Auto-refresh every 5 minutes to prevent memory leaks
+        setInterval(() => {
+            refreshHMI();
+        }, 300000); // 5 minutes
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case 'F11':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+                case 'Escape':
+                    e.preventDefault();
+                    exitKiosk();
+                    break;
+                case 'F5':
+                    e.preventDefault();
+                    refreshHMI();
+                    break;
+                case 'F12':
+                    e.preventDefault();
+                    openDevTools();
+                    break;
+            }
+        });
+        
+        // Prevent context menu
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+        
+        // Prevent drag and drop
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+        });
+        
+        // Prevent text selection
+        document.addEventListener('selectstart', function(e) {
+            e.preventDefault();
+        });
+        
+        function refreshHMI() {
+            const frame = document.getElementById('hmiFrame');
+            frame.src = frame.src;
+            updateStatus('Refreshed HMI');
+        }
+        
+        function toggleFullscreen() {
+            if (!isFullscreen) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) {
+                    document.documentElement.msRequestFullscreen();
+                }
+                isFullscreen = true;
+                updateStatus('Fullscreen ON');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                isFullscreen = false;
+                updateStatus('Fullscreen OFF');
+            }
+        }
+        
+        function openDevTools() {
+            // This will only work if DevTools are already open
+            updateStatus('Dev Tools - Press F12');
+        }
+        
+        function exitKiosk() {
+            if (confirm('Bạn có chắc muốn thoát khỏi Kiosk Mode?')) {
+                window.close();
+                // Fallback for browsers that don't allow window.close()
+                window.location.href = 'index.html';
+            }
+        }
+        
+        function updateStatus(message) {
+            document.getElementById('status').textContent = `Status: ${message}`;
+            setTimeout(() => {
+                document.getElementById('status').textContent = 'Status: Ready | F11: Fullscreen | ESC: Exit';
+            }, 3000);
+        }
+        
+        // Auto-detect and set iframe source
+        function detectAndSetSource() {
+            const iframe = document.getElementById('hmiFrame');
+            
+            // Try local server first
+            fetch('http://localhost:5501/src/index.html')
+                .then(response => {
+                    if (response.ok) {
+                        iframe.src = 'http://localhost:5501/src/index.html';
+                        updateStatus('Connected to local server');
+                    } else {
+                        throw new Error('Server not available');
+                    }
+                })
+                .catch(() => {
+                    // Fallback to direct file
+                    iframe.src = 'src/index.html';
+                    updateStatus('Using direct file access');
+                });
+        }
+        
+        // Auto-enter fullscreen on load
+        window.addEventListener('load', function() {
+            detectAndSetSource();
+            setTimeout(() => {
+                toggleFullscreen();
+            }, 1000);
+        });
+        
+        // Handle iframe load
+        document.getElementById('hmiFrame').addEventListener('load', function() {
+            updateStatus('HMI Loaded');
+        });
+        
+        // Prevent navigation away from kiosk
+        window.addEventListener('beforeunload', function(e) {
+            e.preventDefault();
+            e.returnValue = '';
+        });
+    </script>
+</body>
+</html>

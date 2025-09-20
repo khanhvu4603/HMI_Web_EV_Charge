@@ -1,39 +1,31 @@
 {
   "name": "ev-hmi-173x108-v2",
-  "version": "2.0.0",
-  "description": "EV HMI 173x108 v2 - Màn hình thanh toán tự động cho trạm sạc xe điện",
+  "version": "1.0.0",
+  "description": "Giao diện HMI (Human Machine Interface) cho trạm sạc xe điện với màn hình 173x108mm, hỗ trợ thanh toán trực tiếp và qua app.",
   "main": "src/index.html",
   "scripts": {
-    "start": "npx http-server . -p 8080 -o",
-    "dev": "npx live-server --port=8080 --open=src/index.html",
-    "build": "echo 'No build process needed for static HTML/CSS/JS'",
-    "serve": "npx http-server . -p 3000"
+    "start": "live-server src/ --port=5501",
+    "dev": "live-server src/ --port=5501",
+    "build": "echo 'No build step configured for static HTML/CSS/JS. Files are ready in src/.'",
+    "serve": "live-server src/ --port=5501",
+    "kiosk": "start kiosk.bat",
+    "kiosk-linux": "chmod +x kiosk.sh && ./kiosk.sh",
+    "kiosk-mac": "open -a 'Google Chrome' --args --kiosk --disable-web-security --disable-features=VizDisplayCompositor kiosk.html",
+    "install-windows": "install-windows.bat",
+    "install-pi": "chmod +x install-raspberry-pi.sh && ./install-raspberry-pi.sh",
+    "deploy-windows": "install-windows.bat && kiosk.bat",
+    "deploy-pi": "chmod +x install-raspberry-pi.sh && ./install-raspberry-pi.sh && ./kiosk.sh"
   },
   "keywords": [
-    "ev",
-    "hmi",
-    "charging",
-    "station",
-    "payment",
-    "interface",
-    "neumorphism",
-    "173x108"
+    "HMI",
+    "EV",
+    "Charging Station",
+    "Web Interface",
+    "Neumorphism"
   ],
   "author": "SOLARZ Team",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/khanhvu4603/HMI_Web_EV_Charge.git"
-  },
-  "bugs": {
-    "url": "https://github.com/khanhvu4603/HMI_Web_EV_Charge/issues"
-  },
-  "homepage": "https://github.com/khanhvu4603/HMI_Web_EV_Charge#readme",
+  "license": "UNLICENSED",
   "devDependencies": {
-    "http-server": "^14.1.1",
     "live-server": "^1.2.2"
-  },
-  "engines": {
-    "node": ">=14.0.0"
   }
 }
