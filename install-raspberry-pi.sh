@@ -26,7 +26,7 @@ sudo apt update && sudo apt upgrade -y
 
 # Install required packages
 echo "2. Installing required packages..."
-sudo apt install -y chromium-browser unclutter xdotool x11-xserver-utils
+sudo apt install -y chromium-browser unclutter xdotool x11-xserver-utils lsof
 
 # Install Node.js (optional for development)
 echo "3. Installing Node.js (optional)..."
@@ -100,6 +100,12 @@ echo "========================================"
 echo "Installation completed successfully!"
 echo "========================================"
 echo
+echo "EV HMI Features:"
+echo "- QR Code auto-display: Enter amount + Enter key"
+echo "- Virtual keyboard with auto-formatting"
+echo "- Auto-refresh every 5 minutes"
+echo "- Optimized for Raspberry Pi 4"
+echo
 echo "To start EV HMI:"
 echo "  ./kiosk.sh"
 echo
@@ -112,6 +118,12 @@ echo "  sudo systemctl disable ev-hmi.service"
 echo
 echo "To view logs:"
 echo "  sudo journalctl -u ev-hmi.service -f"
+echo
+echo "Controls in kiosk mode:"
+echo "- F11: Toggle fullscreen"
+echo "- F5: Refresh HMI"
+echo "- ESC: Exit kiosk mode"
+echo "- Ctrl+C: Stop script"
 echo
 echo "Reboot recommended for optimal performance."
 echo "========================================"
