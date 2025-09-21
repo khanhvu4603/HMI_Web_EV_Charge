@@ -22,12 +22,17 @@ const clockEl = document.getElementById('clock');
 if (clockEl) {
     function tick(){
         const d = new Date();
-        const n = new Intl.DateTimeFormat('vi-VN', { 
+        const time = new Intl.DateTimeFormat('vi-VN', { 
             hour:'2-digit', 
             minute:'2-digit', 
             second:'2-digit' 
         }).format(d);
-        clockEl.textContent = n;
+        const date = new Intl.DateTimeFormat('vi-VN', {
+            day: '2-digit',
+            month: '2-digit', 
+            year: 'numeric'
+        }).format(d);
+        clockEl.innerHTML = `<div>${date}</div><div>${time}</div>`;
     }
     setInterval(tick, 1000); 
     tick();

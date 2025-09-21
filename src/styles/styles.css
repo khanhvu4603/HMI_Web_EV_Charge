@@ -98,7 +98,10 @@ body{
   display: none;
 }
 .headline{
-  text-align:center; margin:0; font-weight:800; letter-spacing:.2mm; font-size:5.2mm;
+  text-align:left; margin:0; font-weight:800; letter-spacing:.2mm; font-size:5.2mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .clock{justify-self:end; font-variant-numeric:tabular-nums; opacity:.85}
 
@@ -237,20 +240,7 @@ body{
   text-shadow: 0 1mm 3mm rgba(34, 197, 94, 0.3);
 }
 
-.card:hover .meta {
-  color: #065f46;
-  background: 
-    linear-gradient(90deg, 
-      transparent 0%, 
-      rgba(34, 197, 94, 0.25) 20%,
-      rgba(34, 197, 94, 0.2) 50%, 
-      rgba(34, 197, 94, 0.25) 80%,
-      transparent 100%);
-  transform: scale(1.03) translateY(-0.5mm);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-  text-shadow: 0 0.8mm 2mm rgba(34, 197, 94, 0.4);
-  box-shadow: 0 1.5mm 6mm rgba(34, 197, 94, 0.15);
-}
+/* Xóa hiệu ứng hover cho .meta - text "MỜI QUÝ KHÁCH CẮM SẠC" */
 
 @keyframes rotate-gradient {
   0% { transform: rotate(0deg) scale(1); }
@@ -401,7 +391,12 @@ body{
 
 /* ====== Footer buttons (3 pill buttons giống ảnh) ====== */
 .footer{
-  display:grid; grid-template-columns: 1fr 1fr 1fr; gap:2mm; align-items:center; padding:1mm 2mm;
+  display: grid; 
+  grid-template-columns: 1fr 1fr 1fr; 
+  gap: 2mm; 
+  align-items: center; 
+  justify-items: center; /* Căn giữa các nút */
+  padding: 1mm 2mm;
   position: relative;
   z-index: 1;
   height: 100%;
@@ -423,7 +418,8 @@ body{
   font-weight: 700;
   font-size: 2.8mm;
   color: #111827;
-  max-width: 100%;
+  width: 100%; /* Đảm bảo tất cả nút có chiều rộng bằng nhau */
+  flex: 1; /* Chia đều không gian */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -446,22 +442,44 @@ body{
   color: #111827;
 }
 
-/* Giữ lại class .pill cho tương thích */
+/* ====== Footer Buttons cho sub-pages (giống trang index) ====== */
 .pill{
-  border:none; border-radius: 5mm; height: 8mm;
-  background: var(--pill); color:#111827;
-  font-weight:700; font-size: 2.8mm;
-  box-shadow: 0 1mm 3mm rgba(0,0,0,.22);
-  display:flex; align-items:center; justify-content:center; cursor:pointer;
-  transition: transform .05s ease, filter .15s ease;
-  padding: 0 1.5mm;
-  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e3edf7;
+  padding: 1.4em;
+  border-radius: 10px;
+  box-shadow: 6px 6px 10px -1px rgba(0,0,0,0.15),
+	      -6px -6px 10px -1px rgba(255,255,255,0.7);
+  border: 1px solid rgba(0,0,0,0);
+  cursor: pointer;
+  transition: all 0.5s;
+  height: 8mm;
+  font-weight: 700;
+  font-size: 2.8mm;
+  color: #111827;
+  width: 100%; /* Đảm bảo tất cả nút có chiều rộng bằng nhau */
+  flex: 1; /* Chia đều không gian */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transform: translateY(-16mm); /* Dịch lên trên 16mm */
 }
-.pill:hover{filter:brightness(1.03)}
-.pill:active{transform:translateY(.4mm)}
+
+.pill:hover {
+  box-shadow: inset 4px 4px 6px -1px rgba(0,0,0,0.2),
+	      inset -4px -4px 6px -1px rgba(255,255,255,0.7),
+	      -0.5px -0.5px 0px rgba(255,255,255,1),
+	      0.5px 0.5px 0px rgba(0,0,0,0.15),
+	      0px 12px 10px -10px rgba(0,0,0,0.05);
+  border: 1px solid rgba(0,0,0,0.1);
+  transform: translateY(-16mm) translateY(0.5em);
+}
+
+.pill:active {
+  transform: translateY(-16mm) translateY(0.3em);
+}
 
 /* ====== Card Buttons ====== */
 .card-buttons {
@@ -862,6 +880,30 @@ body{
   background: #f9fafb;
   color: #1f2937;
 }
+
+/* ====== Sub-page Images ====== */
+.ttquapp-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 4mm;
+}
+
+.ttquapp-image {
+  max-width: 180%;
+  max-height: 180%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4mm;
+  box-shadow: 0 2mm 8mm rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease;
+  transform: translate(40mm, -12mm); /* Dịch phải 5mm, lên 3mm */
+}
+
+/* Xóa hiệu ứng hover cho ảnh */
 
 /* Hide mm grid on tiny screens but keep centered */
 @media (max-width: 900px){
