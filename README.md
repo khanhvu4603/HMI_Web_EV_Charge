@@ -5,9 +5,11 @@ Giao diện HMI (Human Machine Interface) cho trạm sạc xe điện với màn
 
 ## ✨ Tính năng chính
 - **2 cổng sạc:** AC Type2 (22kW) và DC CCS2 (30kW)
-- **Thanh toán trực tiếp:** Nhập số tiền và xác nhận
+- **Thanh toán trực tiếp:** Nhập số tiền và nhấn Enter để hiện QR
 - **Bàn phím ảo:** Nhập số với format dấu phẩy tự động
+- **QR Code tự động:** Hiện QR VNPay dựa trên số tiền nhập
 - **Thanh toán qua app:** Tích hợp Rabbit EVC
+- **Kiosk mode:** Triển khai trên Windows và Raspberry Pi 4
 - **Giao diện hiện đại:** Neumorphism design với hiệu ứng 3D
 - **Responsive:** Tối ưu cho màn hình HMI
 
@@ -21,41 +23,45 @@ Giao diện HMI (Human Machine Interface) cho trạm sạc xe điện với màn
 ```
 ev-hmi-173x108-v2/
 ├── index.html                    # Trang chủ với landing page
-├── package.json                  # Cấu hình dự án và dependencies
-├── README.md                     # Tài liệu dự án
-├── .gitignore                    # Git ignore rules
+├── kiosk.html                   # Giao diện kiosk mode
+├── kiosk.bat                    # Script khởi động Windows
+├── kiosk.sh                     # Script khởi động Linux/Pi
+├── install-windows.bat          # Script cài đặt Windows
+├── install-raspberry-pi.sh      # Script cài đặt Raspberry Pi
+├── package.json                 # Cấu hình dự án và dependencies
+├── README.md                    # Tài liệu dự án
+├── README_DEPLOYMENT.md         # Hướng dẫn triển khai
 │
-├── src/                          # 📁 Mã nguồn chính
-│   ├── index.html               # 🏠 Giao diện HMI chính
+├── src/                         # 📁 Mã nguồn chính
+│   ├── index.html              # 🏠 Giao diện HMI chính
 │   │
-│   ├── pages/                   # 📄 Các trang con
-│   │   ├── ThongTin.html        # ℹ️ Trang thông tin trạm sạc
-│   │   ├── TTTrucTiep.html      # 💳 Trang thanh toán trực tiếp
-│   │   └── TTQuaApp.html        # 📱 Trang thanh toán qua app
+│   ├── pages/                  # 📄 Các trang con
+│   │   ├── ThongTin.html       # ℹ️ Trang thông tin trạm sạc
+│   │   ├── TTTrucTiep.html     # 💳 Trang thanh toán trực tiếp
+│   │   └── TTQuaApp.html       # 📱 Trang thanh toán qua app
 │   │
-│   ├── styles/                  # 🎨 CSS styling
-│   │   ├── styles.css           # 🎯 CSS chính với neumorphism
-│   │   ├── styles_TTQuaApp.css  # 📱 CSS cho trang app
-│   │   ├── styles_TTTrucTiep.css # 💳 CSS cho trang trực tiếp
-│   │   └── ThongTin.css         # ℹ️ CSS cho trang thông tin
+│   ├── styles/                 # 🎨 CSS styling
+│   │   └── styles.css          # 🎯 CSS chính với neumorphism
 │   │
-│   └── scripts/                 # ⚙️ JavaScript logic
-│       └── app.js               # 🧠 Logic chính và bàn phím ảo
+│   ├── scripts/                # ⚙️ JavaScript logic
+│   │   ├── app.js              # 🧠 Logic chính và bàn phím ảo
+│   │   ├── pages.js            # 📄 Logic cho các trang con
+│   │   ├── api.js              # 🌐 API và backend integration
+│   │   ├── config.js           # ⚙️ Cấu hình hệ thống
+│   │   └── plc-websocket.js    # 🔌 PLC WebSocket integration
+│   │
+│   └── assets/                 # 🖼️ Hình ảnh và tài nguyên
+│       ├── AC_sung.png         # ⚡ Hình súng sạc AC Type2
+│       ├── DC_sung.png         # ⚡ Hình súng sạc DC CCS2
+│       ├── ThongTin.png        # ℹ️ Hình trang thông tin
+│       ├── TTQuaApp.png        # 📱 Hình trang app
+│       ├── TTTrucTiep.png      # 💳 Hình trang trực tiếp
+│       ├── TTQuaApp_hehehe.png # 📱 Hình trang app (backup)
+│       ├── trang3.jpg          # 🖼️ Hình ảnh trang 3
+│       └── bg.png              # 🎨 Background
 │
-├── assets/                      # 🖼️ Hình ảnh và tài nguyên
-│   ├── AC_sung.png             # ⚡ Hình súng sạc AC Type2
-│   ├── DC_sung.png             # ⚡ Hình súng sạc DC CCS2
-│   ├── ThongTin.png            # ℹ️ Hình trang thông tin
-│   ├── TTQuaApp.png            # 📱 Hình trang app
-│   ├── TTTrucTiep.png          # 💳 Hình trang trực tiếp
-│   └── bg.png                  # 🎨 Background
-│
-├── images/                      # 🖼️ Logo và hình ảnh khác
-│   └── logo.png                # 🏷️ Logo dự án
-│
-└── docs/                        # 📚 Tài liệu và backup
-    ├── index_backup.html        # 💾 Backup trang chính
-    └── styles_backup.css        # 💾 Backup CSS
+└── images/                     # 🖼️ Logo và hình ảnh khác
+    └── logo.png               # 🏷️ Logo dự án
 ```
 
 ## 🚀 Cách sử dụng
@@ -82,7 +88,7 @@ npm run dev
 3. Chọn phương thức thanh toán:
    - **Sạc thanh toán trực tiếp:** Nhập số tiền với bàn phím ảo
    - **Sạc qua app Rabbit EVC:** Chuyển đến trang hướng dẫn
-4. Nhập số tiền và xác nhận
+4. **Nhập số tiền và nhấn Enter** để hiện QR ngay lập tức
 
 ## ⌨️ Phím tắt
 - **Phím 1:** Chọn Card A (AC Type2)

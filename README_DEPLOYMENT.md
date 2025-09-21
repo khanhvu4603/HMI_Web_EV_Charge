@@ -106,6 +106,8 @@ sudo journalctl -u ev-hmi.service -f
 - ✅ Tự động làm mới mỗi 5 phút để tránh memory leak
 - ✅ Ngăn chặn context menu, drag & drop, text selection
 - ✅ Ngăn chặn navigation ra khỏi kiosk
+- ✅ **QR Code tự động:** Nhập tiền + Enter = hiện QR ngay lập tức
+- ✅ **Bàn phím ảo thông minh:** Format số tiền tự động với dấu phẩy
 - ✅ Tối ưu hóa cho Raspberry Pi 4
 
 ---
@@ -168,18 +170,38 @@ chromium-browser --memory-pressure-off --max_old_space_size=4096
 
 ```
 ev-hmi-173x108-v2/
+├── index.html                    # 🏠 Trang chủ với landing page
 ├── kiosk.html                    # 🖥️ Giao diện kiosk chính
 ├── kiosk.bat                     # 🪟 Script khởi động Windows
 ├── kiosk.sh                      # 🐧 Script khởi động Linux/Pi
 ├── install-windows.bat           # 🪟 Script cài đặt Windows
 ├── install-raspberry-pi.sh       # 🍓 Script cài đặt Raspberry Pi
 ├── package.json                  # ⚙️ Cấu hình dự án
+├── README.md                     # 📚 Tài liệu dự án
 ├── README_DEPLOYMENT.md          # 📚 Hướng dẫn triển khai
+├── requirements.txt              # 🐍 Python dependencies
+├── ketnoi.py                     # 🐍 Python server script
 └── src/                          # 📁 Mã nguồn HMI
     ├── index.html                # 🏠 Giao diện HMI chính
     ├── pages/                    # 📄 Các trang con
+    │   ├── ThongTin.html         # ℹ️ Trang thông tin trạm sạc
+    │   ├── TTTrucTiep.html       # 💳 Trang thanh toán trực tiếp
+    │   └── TTQuaApp.html         # 📱 Trang thanh toán qua app
     ├── styles/                   # 🎨 CSS files
-    └── scripts/                  # ⚙️ JavaScript files
+    │   └── styles.css            # 🎯 CSS chính với neumorphism
+    ├── scripts/                  # ⚙️ JavaScript files
+    │   ├── app.js                # 🧠 Logic chính và bàn phím ảo
+    │   ├── pages.js              # 📄 Logic cho các trang con
+    │   ├── api.js                # 🌐 API và backend integration
+    │   ├── config.js             # ⚙️ Cấu hình hệ thống
+    │   └── plc-websocket.js      # 🔌 PLC WebSocket integration
+    └── assets/                   # 🖼️ Hình ảnh và tài nguyên
+        ├── AC_sung.png           # ⚡ Hình súng sạc AC Type2
+        ├── DC_sung.png           # ⚡ Hình súng sạc DC CCS2
+        ├── ThongTin.png          # ℹ️ Hình trang thông tin
+        ├── TTQuaApp.png          # 📱 Hình trang app
+        ├── TTTrucTiep.png        # 💳 Hình trang trực tiếp
+        └── bg.png                # 🎨 Background
 ```
 
 ---
