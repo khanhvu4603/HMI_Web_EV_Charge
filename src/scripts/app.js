@@ -76,21 +76,30 @@ if (document.querySelector('.app-guide-btn')) {
 
 // ----- Toggle card buttons -----
 function toggleCardButtons(port, visible){
-  const card = document.querySelector(`.card[data-port="${port}"]`); if (!card) return;
+  console.log(`toggleCardButtons called for port: ${port}, visible: ${visible}`);
+  const card = document.querySelector(`.card[data-port="${port}"]`); 
+  if (!card) {
+    console.log(`Card not found for port: ${port}`);
+    return;
+  }
   const contentMain = card.querySelector('.content-main');
   const meta = card.querySelector('.meta');
   const cardButtons = card.querySelector('.card-buttons');
   if (visible === undefined) visible = !(port==='A' ? cardAButtonsVisible : cardBButtonsVisible);
+  console.log(`Current state - port: ${port}, cardAButtonsVisible: ${cardAButtonsVisible}, cardBButtonsVisible: ${cardBButtonsVisible}, new visible: ${visible}`);
+  
   if (visible){
     contentMain && (contentMain.style.display = 'none');
     meta && (meta.style.display = 'none');
     cardButtons && (cardButtons.style.display = 'flex');
     if (port==='A') cardAButtonsVisible = true; else cardBButtonsVisible = true;
+    console.log(`Card ${port} buttons shown`);
     } else {
     contentMain && (contentMain.style.display = 'flex');
     meta && (meta.style.display = 'block');
     cardButtons && (cardButtons.style.display = 'none');
     if (port==='A') cardAButtonsVisible = false; else cardBButtonsVisible = false;
+    console.log(`Card ${port} buttons hidden`);
   }
 }
 function toggleCardAButtons(){ toggleCardButtons('A'); }
@@ -365,18 +374,72 @@ function handleInputKeyPress(cardPort, event) {
 // ----- Misc & keyboard shortcuts -----
 function handleAppPayment() { toast('Bắt đầu sạc qua app Rabbit EVC'); }
 function resetAllCards() {
+  console.log('Resetting all cards to initial state...');
   ['A','B'].forEach((p)=>{
     const card = document.querySelector(`.card[data-port="${p}"]`);
     if (card){
       const contentMain = card.querySelector('.content-main');
       const meta = card.querySelector('.meta');
       const cardButtons = card.querySelector('.card-buttons');
+      const modal = document.getElementById(`card${p}PaymentModal`);
+      const keyboard = document.getElementById(`card${p}Keyboard`);
+      const qrSection = document.getElementById(`card${p}QRSection`);
+      const statsSection = card.querySelector('.card-charging-stats');
+      
+      // Reset to initial state - show content main and meta, hide everything else
       contentMain && (contentMain.style.display = 'flex');
       meta && (meta.style.display = 'block');
       cardButtons && (cardButtons.style.display = 'none');
-      if (p==='A') cardAButtonsVisible=false; else cardBButtonsVisible=false;
+      modal && (modal.style.display = 'none');
+      keyboard && (keyboard.style.display = 'none');
+      qrSection && qrSection.remove();
+      statsSection && (statsSection.style.display = 'none');
+      
+      // Reset input values
+      const input = document.getElementById(`card${p}AmountInput`);
+      if (input) input.value = '';
+      
+      // Reset modal input section
+      if (modal) {
+        const inputSection = modal.querySelector('.card-input-section');
+        inputSection && (inputSection.style.display = 'block');
+        const modalHeader = modal.querySelector('.card-modal-header');
+        const modalBtns = modal.querySelector('.card-modal-buttons');
+        modalHeader && (modalHeader.style.display = 'block');
+        modalBtns && (modalBtns.style.display = 'flex');
+      }
+      
+      // Clear polling intervals
+      const pollInterval = Store.get(`paymentPolling_${p}`);
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        Store.del(`paymentPolling_${p}`);
+      }
+      
+      // Clear charging simulation
+      const chargingInterval = Store.get(`chargingSimulation_${p}`);
+      if (chargingInterval) {
+        clearInterval(chargingInterval);
+        Store.del(`chargingSimulation_${p}`);
+      }
+      
+      // Reset state variables
+      if (p === 'A') cardAButtonsVisible = false;
+      else cardBButtonsVisible = false;
+      
+      console.log(`Card ${p} reset to initial state`);
     }
   });
+  
+  // Show footer buttons
+  showFooterButtons();
+  
+  // Reset card heights
+  ['A', 'B'].forEach(port => {
+    collapseCardFromChargingStats(port);
+  });
+  
+  console.log('All cards reset to initial state');
 }
 // ----- Charging Statistics Display -----
 function showChargingStats(cardPort) {
@@ -593,8 +656,14 @@ function collapseCardFromChargingStats(cardPort) {
 
 function onKeyPress(event){ 
   console.log('Key pressed:', event.key); // Debug log
-  if (event.key==='1') toggleCardAButtons(); 
-  else if (event.key==='2') toggleCardBButtons(); 
+  if (event.key==='1') {
+    console.log('Phím 1 được nhấn - gọi toggleCardAButtons');
+    toggleCardAButtons(); 
+  }
+  else if (event.key==='2') {
+    console.log('Phím 2 được nhấn - gọi toggleCardBButtons');
+    toggleCardBButtons();
+  } 
   else if (event.key==='4') {
     console.log('Phím 4 được nhấn - kiểm tra QR Card A'); // Debug log
     // Show AC charging stats if QR is displayed
@@ -619,7 +688,18 @@ function onKeyPress(event){
       toast('Vui lòng tạo QR code cho Card B trước');
     }
   }
-  else if (event.key==='0') resetAllCards();
+  else if (event.key==='0') {
+    console.log('Phím 0 được nhấn - reset về trạng thái ban đầu');
+    // Luôn reset cards về trạng thái ban đầu
+    resetAllCards();
+    // Nếu đang ở trang khác, quay về trang chủ
+    if (!window.location.pathname.includes('index.html') && !window.location.pathname.endsWith('/')) {
+      console.log('Đang ở trang khác - quay về trang chủ');
+      goToHome();
+    } else {
+      console.log('Đã ở trang chủ - reset cards về trạng thái ban đầu');
+    }
+  }
   else if (event.key==='Escape') {
     // ESC key to go back from charging stats
     const cardA = document.querySelector('.card[data-port="A"]');
@@ -634,14 +714,54 @@ function onKeyPress(event){
     }
   } 
 }
-window.addEventListener('keydown', onKeyPress);
+// Always add event listeners for main page functionality
+document.body.addEventListener('keydown', onKeyPress);
 document.addEventListener('keydown', onKeyPress);
+window.addEventListener('keydown', onKeyPress);
+console.log('Main page keyboard listeners attached - path:', window.location.pathname);
+
+// Test if event listeners are working
+document.addEventListener('keydown', function(event) {
+    console.log('Document keydown event fired:', event.key);
+});
+
+window.addEventListener('keydown', function(event) {
+    console.log('Window keydown event fired:', event.key);
+});
+
+document.body.addEventListener('keydown', function(event) {
+    console.log('Body keydown event fired:', event.key);
+});
+
 document.addEventListener('click', function(){ document.body && document.body.focus(); });
 document.body && document.body.setAttribute('tabindex','0');
 document.body && document.body.focus();
 
+// ----- Global Reset Function -----
+function handleGlobalReset() {
+  console.log('Global reset triggered - reset về trạng thái ban đầu');
+  // Luôn reset cards về trạng thái ban đầu
+  resetAllCards();
+  // Nếu đang ở trang khác, quay về trang chủ
+  if (!window.location.pathname.includes('index.html') && !window.location.pathname.endsWith('/')) {
+    console.log('Đang ở trang khác - quay về trang chủ');
+    goToHome();
+  } else {
+    console.log('Đã ở trang chủ - reset cards về trạng thái ban đầu');
+  }
+}
+
+// ----- Test Functions -----
+function testKeyboard() {
+    console.log('Testing keyboard functionality...');
+    console.log('toggleCardAButtons available:', typeof toggleCardAButtons);
+    console.log('toggleCardBButtons available:', typeof toggleCardBButtons);
+    console.log('Current path:', window.location.pathname);
+    console.log('Event listeners attached:', document.addEventListener.toString());
+}
+
 // ----- Expose to window -----
-const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handleDirectPayment, handleAppPayment, resetAllCards, showCardPaymentModal, closeCardPaymentModal, confirmCardDirectPayment, resetCard: function(p){
+const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handleDirectPayment, handleAppPayment, resetAllCards, handleGlobalReset, testKeyboard, showCardPaymentModal, closeCardPaymentModal, confirmCardDirectPayment, resetCard: function(p){
   const card = document.querySelector(`.card[data-port="${p}"]`); if (!card) return;
   const contentMain = card.querySelector('.content-main');
   const meta = card.querySelector('.meta');

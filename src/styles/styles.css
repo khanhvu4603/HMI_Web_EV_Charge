@@ -569,6 +569,7 @@ body{
   color: #111827;
 }
 
+
 /* ====== Footer Buttons cho sub-pages (giống trang index) ====== */
 .pill{
   display: flex;
@@ -607,6 +608,7 @@ body{
 .pill:active {
   transform: translateY(-16mm) translateY(0.3em);
 }
+
 
 /* ====== Card Buttons ====== */
 .card-buttons {
