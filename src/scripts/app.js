@@ -33,22 +33,22 @@ function hidePlaceholderIfLoaded(){
   }
 }
 if (logoImg) {
-  logoImg.addEventListener('load', hidePlaceholderIfLoaded);
+logoImg.addEventListener('load', hidePlaceholderIfLoaded);
   logoImg.addEventListener('error', ()=> logoPlaceholder && (logoPlaceholder.style.display='flex'));
-  hidePlaceholderIfLoaded();
+hidePlaceholderIfLoaded();
 }
 if (logoBox && logoPicker) {
-  logoBox.addEventListener('click', ()=> logoPicker.click());
-  logoPicker.addEventListener('change', (e)=>{
-    const file = e.target.files?.[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = ev=>{
+logoBox.addEventListener('click', ()=> logoPicker.click());
+logoPicker.addEventListener('change', (e)=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
       if (logoImg) logoImg.src = ev.target.result;
       logoPlaceholder && (logoPlaceholder.style.display='none');
-    };
-    reader.readAsDataURL(file);
-  });
+  };
+  reader.readAsDataURL(file);
+});
 }
 
 // ----- State -----
@@ -68,7 +68,7 @@ function goToTTTrucTiep() { window.location.href = 'pages/TTTrucTiep.html'; }
 function goToThongTin() { window.location.href = 'pages/ThongTin.html'; }
 
 if (document.querySelector('.app-guide-btn')) {
-  const appGuideBtns = document.querySelectorAll('.app-guide-btn');
+    const appGuideBtns = document.querySelectorAll('.app-guide-btn');
   appGuideBtns[0] && appGuideBtns[0].addEventListener('click', () => toast('Thông tin trạm sạc'));
   appGuideBtns[1] && appGuideBtns[1].addEventListener('click', goToHome);
   appGuideBtns[2] && appGuideBtns[2].addEventListener('click', goToTTTrucTiep);
@@ -86,7 +86,7 @@ function toggleCardButtons(port, visible){
     meta && (meta.style.display = 'none');
     cardButtons && (cardButtons.style.display = 'flex');
     if (port==='A') cardAButtonsVisible = true; else cardBButtonsVisible = true;
-  } else {
+    } else {
     contentMain && (contentMain.style.display = 'flex');
     meta && (meta.style.display = 'block');
     cardButtons && (cardButtons.style.display = 'none');
@@ -100,25 +100,25 @@ function toggleCardBButtons(){ toggleCardButtons('B'); }
 function handleDirectPayment(cardPort) { showCardPaymentModal(cardPort); }
 
 function showCardPaymentModal(cardPort) {
-  const modal = document.getElementById(`card${cardPort}PaymentModal`);
-  const cardButtons = document.getElementById(`card${cardPort}Buttons`);
-  if (modal && cardButtons) {
-    cardButtons.style.display = 'none';
-    modal.style.display = 'flex';
-    setTimeout(() => {
-      const input = document.getElementById(`card${cardPort}AmountInput`);
+    const modal = document.getElementById(`card${cardPort}PaymentModal`);
+    const cardButtons = document.getElementById(`card${cardPort}Buttons`);
+    if (modal && cardButtons) {
+        cardButtons.style.display = 'none';
+        modal.style.display = 'flex';
+        setTimeout(() => {
+            const input = document.getElementById(`card${cardPort}AmountInput`);
       input && input.focus();
     }, 120);
   }
 }
 
 function closeCardPaymentModal(cardPort) {
-  const modal = document.getElementById(`card${cardPort}PaymentModal`);
-  const cardButtons = document.getElementById(`card${cardPort}Buttons`);
-  if (modal && cardButtons) {
-    modal.style.display = 'none';
-    cardButtons.style.display = 'flex';
-    const input = document.getElementById(`card${cardPort}AmountInput`);
+    const modal = document.getElementById(`card${cardPort}PaymentModal`);
+    const cardButtons = document.getElementById(`card${cardPort}Buttons`);
+    if (modal && cardButtons) {
+        modal.style.display = 'none';
+        cardButtons.style.display = 'flex';
+        const input = document.getElementById(`card${cardPort}AmountInput`);
     if (input) input.value = '';
     const qrSection = document.getElementById(`card${cardPort}QRSection`);
     qrSection && qrSection.remove();
@@ -131,7 +131,7 @@ function closeCardPaymentModal(cardPort) {
 
 // ===== CONFIRM: tạo ticket thực tế -> render QR ảnh =====
 async function confirmCardDirectPayment(cardPort) {
-  const input = document.getElementById(`card${cardPort}AmountInput`);
+    const input = document.getElementById(`card${cardPort}AmountInput`);
   if (!input) { toast('Lỗi: Không tìm thấy ô nhập tiền'); return; }
   const numericAmount = (input.value || '').replace(/[^\d]/g, '');
   if (!numericAmount || isNaN(numericAmount) || Number(numericAmount) < 10000) {
@@ -257,7 +257,7 @@ async function checkPaymentStatus(cardPort) {
       startChargingAfterPayment(cardPort, ticket);
     } else if (ticket.status === 'failed') {
       toast('Thanh toán thất bại!');
-      resetCard(cardPort);
+        resetCard(cardPort);
     } else {
       toast('Chưa thanh toán. Vui lòng quét QR.');
     }
@@ -320,34 +320,34 @@ function startPaymentPolling(cardPort, ticketId) {
 
 // ----- Virtual keyboard (numbers + Enter) -----
 function showVirtualKeyboard(cardPort) {
-  const keyboard = document.getElementById(`card${cardPort}Keyboard`);
-  if (keyboard) {
-    keyboard.style.display = 'block';
-    const otherCardPort = cardPort === 'A' ? 'B' : 'A';
-    const otherKeyboard = document.getElementById(`card${otherCardPort}Keyboard`);
+    const keyboard = document.getElementById(`card${cardPort}Keyboard`);
+    if (keyboard) {
+        keyboard.style.display = 'block';
+        const otherCardPort = cardPort === 'A' ? 'B' : 'A';
+        const otherKeyboard = document.getElementById(`card${otherCardPort}Keyboard`);
     otherKeyboard && (otherKeyboard.style.display = 'none');
   }
 }
 function hideVirtualKeyboard(cardPort) {
-  const keyboard = document.getElementById(`card${cardPort}Keyboard`);
+    const keyboard = document.getElementById(`card${cardPort}Keyboard`);
   keyboard && (keyboard.style.display = 'none');
 }
 function formatNumberWithCommas(number) { return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function inputNumber(cardPort, number) {
-  const input = document.getElementById(`card${cardPort}AmountInput`);
-  if (input) {
+    const input = document.getElementById(`card${cardPort}AmountInput`);
+    if (input) {
     const currentValue = input.value.replace(/[^\d]/g, '');
-    const newValue = currentValue + number;
+        const newValue = currentValue + number;
     if (newValue.length <= 10) input.value = formatNumberWithCommas(newValue);
   }
 }
 function clearInput(cardPort) { const input = document.getElementById(`card${cardPort}AmountInput`); if (input) input.value = ''; }
 function backspaceInput(cardPort) {
-  const input = document.getElementById(`card${cardPort}AmountInput`);
-  if (input) {
+    const input = document.getElementById(`card${cardPort}AmountInput`);
+    if (input) {
     const currentValue = input.value.replace(/[^\d]/g, '');
-    if (currentValue.length > 0) {
-      const newValue = currentValue.slice(0, -1);
+        if (currentValue.length > 0) {
+            const newValue = currentValue.slice(0, -1);
       input.value = newValue ? formatNumberWithCommas(newValue) : '';
     }
   }
@@ -378,7 +378,262 @@ function resetAllCards() {
     }
   });
 }
-function onKeyPress(event){ if (event.key==='1') toggleCardAButtons(); else if (event.key==='2') toggleCardBButtons(); else if (event.key==='0') resetAllCards(); }
+// ----- Charging Statistics Display -----
+function showChargingStats(cardPort) {
+  const card = document.querySelector(`.card[data-port="${cardPort}"]`);
+  if (!card) return;
+  
+  // Check if QR is already displayed
+  const qrSection = document.getElementById(`card${cardPort}QRSection`);
+  if (!qrSection) {
+    toast('Vui lòng tạo QR code trước khi xem thông số sạc');
+    return;
+  }
+  
+  // Hide QR section and show charging stats
+  qrSection.style.display = 'none';
+  
+  // Create charging stats section
+  let statsSection = card.querySelector('.card-charging-stats');
+  if (!statsSection) {
+    statsSection = document.createElement('div');
+    statsSection.className = 'card-charging-stats';
+    card.querySelector('.card-modal-body').appendChild(statsSection);
+  }
+  
+  if (cardPort === 'A') {
+    // AC Charging Stats
+    statsSection.innerHTML = `
+      <div class="charging-stats-header">
+        <h3>Phiên sạc AC</h3>
+      </div>
+      <div class="charging-stats-content">
+        <div class="charging-image">
+          <img src="assets/gifmaker_me.gif" alt="AC Charging" class="charging-gif">
+        </div>
+        <div class="charging-params">
+          <div class="param-item">
+            <span class="param-label">P (W):</span>
+            <span class="param-value" id="card${cardPort}Power">0</span>
+          </div>
+          <div class="param-item">
+            <span class="param-label">E (kWh):</span>
+            <span class="param-value" id="card${cardPort}Energy">0</span>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    // DC Charging Stats
+    statsSection.innerHTML = `
+      <div class="charging-stats-header">
+        <h3>Phiên sạc DC</h3>
+      </div>
+      <div class="charging-stats-content">
+        <div class="charging-image">
+          <img src="assets/gifmaker_me.gif" alt="DC Charging" class="charging-gif">
+        </div>
+        <div class="charging-params">
+          <div class="param-item">
+            <span class="param-label">U (V):</span>
+            <span class="param-value" id="card${cardPort}Voltage">0</span>
+          </div>
+          <div class="param-item">
+            <span class="param-label">I (A):</span>
+            <span class="param-value" id="card${cardPort}Current">0</span>
+          </div>
+          <div class="param-item">
+            <span class="param-label">P (W):</span>
+            <span class="param-value" id="card${cardPort}Power">0</span>
+          </div>
+          <div class="param-item">
+            <span class="param-label">E (kWh):</span>
+            <span class="param-value" id="card${cardPort}Energy">0</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  statsSection.style.display = 'block';
+  
+  // Hide footer buttons when showing charging stats
+  hideFooterButtons();
+  
+  // Expand card when showing charging stats
+  expandCardForChargingStats(cardPort);
+  
+  // Start simulating charging data
+  startChargingSimulation(cardPort);
+}
+
+function hideChargingStats(cardPort) {
+  const card = document.querySelector(`.card[data-port="${cardPort}"]`);
+  if (!card) return;
+  
+  const statsSection = card.querySelector('.card-charging-stats');
+  const qrSection = document.getElementById(`card${cardPort}QRSection`);
+  
+  if (statsSection) statsSection.style.display = 'none';
+  if (qrSection) qrSection.style.display = 'block';
+  
+  // Show footer buttons when hiding charging stats
+  showFooterButtons();
+  
+  // Collapse card when hiding charging stats
+  collapseCardFromChargingStats(cardPort);
+  
+  // Stop charging simulation
+  stopChargingSimulation(cardPort);
+}
+
+function startChargingSimulation(cardPort) {
+  // Store simulation interval
+  const intervalId = setInterval(() => {
+    updateChargingData(cardPort);
+  }, 1000);
+  
+  Store.set(`chargingSimulation_${cardPort}`, intervalId);
+}
+
+function stopChargingSimulation(cardPort) {
+  const intervalId = Store.get(`chargingSimulation_${cardPort}`);
+  if (intervalId) {
+    clearInterval(intervalId);
+    Store.del(`chargingSimulation_${cardPort}`);
+  }
+}
+
+function updateChargingData(cardPort) {
+  if (cardPort === 'A') {
+    // AC Charging - Set all values to 0
+    const power = 0;
+    const energy = 0;
+    
+    const powerEl = document.getElementById(`card${cardPort}Power`);
+    const energyEl = document.getElementById(`card${cardPort}Energy`);
+    
+    if (powerEl) powerEl.textContent = power;
+    if (energyEl) energyEl.textContent = energy;
+  } else {
+    // DC Charging - Set all values to 0
+    const voltage = 0;
+    const current = 0;
+    const power = 0;
+    const energy = 0;
+    
+    const voltageEl = document.getElementById(`card${cardPort}Voltage`);
+    const currentEl = document.getElementById(`card${cardPort}Current`);
+    const powerEl = document.getElementById(`card${cardPort}Power`);
+    const energyEl = document.getElementById(`card${cardPort}Energy`);
+    
+    if (voltageEl) voltageEl.textContent = voltage;
+    if (currentEl) currentEl.textContent = current;
+    if (powerEl) powerEl.textContent = power;
+    if (energyEl) energyEl.textContent = energy;
+  }
+}
+
+// ----- Footer Buttons Control -----
+function hideFooterButtons() {
+  const footer = document.querySelector('.footer');
+  if (footer) {
+    footer.style.display = 'none';
+  }
+}
+
+function showFooterButtons() {
+  const footer = document.querySelector('.footer');
+  if (footer) {
+    footer.style.display = 'flex';
+  }
+}
+
+// ----- Card Expansion Control -----
+function expandCardForChargingStats(cardPort) {
+  const card = document.querySelector(`.card[data-port="${cardPort}"]`);
+  if (!card) return;
+  
+  // Store original height
+  const originalHeight = card.style.height;
+  Store.set(`originalCardHeight_${cardPort}`, originalHeight);
+  
+  // Keep card height within panel bounds
+  card.style.height = '80mm'; // Thu nhỏ thêm chiều cao card
+  card.style.transition = 'height 0.5s ease-in-out';
+  
+  // Adjust modal height to match card
+  const modal = document.getElementById(`card${cardPort}PaymentModal`);
+  if (modal) {
+    modal.style.height = '80mm';
+    modal.style.transition = 'height 0.5s ease-in-out';
+  }
+}
+
+function collapseCardFromChargingStats(cardPort) {
+  const card = document.querySelector(`.card[data-port="${cardPort}"]`);
+  if (!card) return;
+  
+  // Restore original height
+  const originalHeight = Store.get(`originalCardHeight_${cardPort}`);
+  if (originalHeight) {
+    card.style.height = originalHeight;
+  } else {
+    card.style.height = ''; // Reset to default
+  }
+  card.style.transition = 'height 0.5s ease-in-out';
+  
+  // Restore modal height
+  const modal = document.getElementById(`card${cardPort}PaymentModal`);
+  if (modal) {
+    modal.style.height = '';
+    modal.style.transition = 'height 0.5s ease-in-out';
+  }
+}
+
+function onKeyPress(event){ 
+  console.log('Key pressed:', event.key); // Debug log
+  if (event.key==='1') toggleCardAButtons(); 
+  else if (event.key==='2') toggleCardBButtons(); 
+  else if (event.key==='4') {
+    console.log('Phím 4 được nhấn - kiểm tra QR Card A'); // Debug log
+    // Show AC charging stats if QR is displayed
+    const qrSection = document.getElementById('cardAQRSection');
+    console.log('QR Section Card A:', qrSection); // Debug log
+    if (qrSection && qrSection.style.display !== 'none') {
+      console.log('Hiển thị thông số sạc AC'); // Debug log
+      showChargingStats('A');
+    } else {
+      toast('Vui lòng tạo QR code cho Card A trước');
+    }
+  }
+  else if (event.key==='5') {
+    console.log('Phím 5 được nhấn - kiểm tra QR Card B'); // Debug log
+    // Show DC charging stats if QR is displayed
+    const qrSection = document.getElementById('cardBQRSection');
+    console.log('QR Section Card B:', qrSection); // Debug log
+    if (qrSection && qrSection.style.display !== 'none') {
+      console.log('Hiển thị thông số sạc DC'); // Debug log
+      showChargingStats('B');
+    } else {
+      toast('Vui lòng tạo QR code cho Card B trước');
+    }
+  }
+  else if (event.key==='0') resetAllCards();
+  else if (event.key==='Escape') {
+    // ESC key to go back from charging stats
+    const cardA = document.querySelector('.card[data-port="A"]');
+    const cardB = document.querySelector('.card[data-port="B"]');
+    const statsA = cardA?.querySelector('.card-charging-stats');
+    const statsB = cardB?.querySelector('.card-charging-stats');
+    
+    if (statsA && statsA.style.display !== 'none') {
+      hideChargingStats('A');
+    } else if (statsB && statsB.style.display !== 'none') {
+      hideChargingStats('B');
+    }
+  } 
+}
 window.addEventListener('keydown', onKeyPress);
 document.addEventListener('keydown', onKeyPress);
 document.addEventListener('click', function(){ document.body && document.body.focus(); });
@@ -404,6 +659,6 @@ const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handle
   if (modal){ const isec = modal.querySelector('.card-input-section'); isec && (isec.style.display='block'); }
   const pollInterval = Store.get(`paymentPolling_${p}`); if (pollInterval){ clearInterval(pollInterval); Store.del(`paymentPolling_${p}`); }
   if (p==='A') cardAButtonsVisible=false; else cardBButtonsVisible=false;
-}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, checkPaymentStatus, cancelPayment };
+}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, checkPaymentStatus, cancelPayment, showChargingStats, hideChargingStats, hideFooterButtons, showFooterButtons, expandCardForChargingStats, collapseCardFromChargingStats };
 for (const [k,v] of Object.entries(actionMap)) window[k] = v;
 

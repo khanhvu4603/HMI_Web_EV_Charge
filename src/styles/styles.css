@@ -242,6 +242,133 @@ body{
 
 /* Xóa hiệu ứng hover cho .meta - text "MỜI QUÝ KHÁCH CẮM SẠC" */
 
+/* ----- Charging Statistics Display ----- */
+.card-charging-stats {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 8mm;
+  padding: 6mm;
+  z-index: 1000;
+  border: 2px solid #e2e8f0;
+}
+
+.charging-stats-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 2mm;
+  padding-bottom: 1mm;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.charging-stats-header h3 {
+  margin: 0;
+  font-size: 4mm;
+  font-weight: 700;
+  color: #000000;
+}
+
+.close-stats-btn {
+  padding: 2mm 4mm;
+  border: 2px solid #ef4444;
+  background: #ffffff;
+  color: #ef4444;
+  border-radius: 4mm;
+  font-size: 4mm;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15mm;
+}
+
+.charging-stats-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4mm;
+  height: calc(100% - 8mm);
+  justify-content: flex-start;
+}
+
+.charging-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 35mm;
+  margin-bottom: 1mm;
+}
+
+.charging-gif {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 4mm;
+  border: 2px solid #e2e8f0;
+}
+
+.charging-params {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3mm;
+  width: 100%;
+  max-width: 80mm;
+  margin-top: 1mm;
+}
+
+.param-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2mm;
+  background: #f8fafc;
+  border-radius: 3mm;
+  border: 2px solid #e2e8f0;
+}
+
+.param-label {
+  font-size: 3mm;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 1mm;
+  text-transform: uppercase;
+  letter-spacing: 0.5mm;
+}
+
+.param-value {
+  font-size: 5mm;
+  font-weight: 700;
+  color: #16a34a;
+  font-family: 'Courier New', monospace;
+}
+
+/* Responsive adjustments for charging stats */
+@media (max-width: 200mm) {
+  .charging-params {
+    grid-template-columns: 1fr;
+    gap: 3mm;
+  }
+  
+  .param-item {
+    padding: 3mm;
+  }
+  
+  .param-label {
+    font-size: 2.5mm;
+  }
+  
+  .param-value {
+    font-size: 4mm;
+  }
+}
+
 @keyframes rotate-gradient {
   0% { transform: rotate(0deg) scale(1); }
   50% { transform: rotate(180deg) scale(1.05); }

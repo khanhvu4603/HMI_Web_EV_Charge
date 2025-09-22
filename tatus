@@ -1,0 +1,101 @@
+[33mcommit f029b31f01973fb2430c541ab5b0a17aed06cb8a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Author: khanhvu4603 <khanhvu4603@gmail.com>
+Date:   Sun Sep 21 15:19:41 2025 +0700
+
+    Improve Raspberry Pi installation and kiosk scripts
+
+[1mdiff --git a/install-raspberry-pi.sh b/install-raspberry-pi.sh[m
+[1mindex c56d785..44b1557 100644[m
+[1m--- a/install-raspberry-pi.sh[m
+[1m+++ b/install-raspberry-pi.sh[m
+[36m@@ -26,7 +26,7 @@[m [msudo apt update && sudo apt upgrade -y[m
+ [m
+ # Install required packages[m
+ echo "2. Installing required packages..."[m
+[31m-sudo apt install -y chromium-browser unclutter xdotool x11-xserver-utils[m
+[32m+[m[32msudo apt install -y chromium-browser unclutter xdotool x11-xserver-utils lsof[m
+ [m
+ # Install Node.js (optional for development)[m
+ echo "3. Installing Node.js (optional)..."[m
+[36m@@ -100,6 +100,12 @@[m [mecho "========================================"[m
+ echo "Installation completed successfully!"[m
+ echo "========================================"[m
+ echo[m
+[32m+[m[32mecho "EV HMI Features:"[m
+[32m+[m[32mecho "- QR Code auto-display: Enter amount + Enter key"[m
+[32m+[m[32mecho "- Virtual keyboard with auto-formatting"[m
+[32m+[m[32mecho "- Auto-refresh every 5 minutes"[m
+[32m+[m[32mecho "- Optimized for Raspberry Pi 4"[m
+[32m+[m[32mecho[m
+ echo "To start EV HMI:"[m
+ echo "  ./kiosk.sh"[m
+ echo[m
+[36m@@ -113,5 +119,11 @@[m [mecho[m
+ echo "To view logs:"[m
+ echo "  sudo journalctl -u ev-hmi.service -f"[m
+ echo[m
+[32m+[m[32mecho "Controls in kiosk mode:"[m
+[32m+[m[32mecho "- F11: Toggle fullscreen"[m
+[32m+[m[32mecho "- F5: Refresh HMI"[m
+[32m+[m[32mecho "- ESC: Exit kiosk mode"[m
+[32m+[m[32mecho "- Ctrl+C: Stop script"[m
+[32m+[m[32mecho[m
+ echo "Reboot recommended for optimal performance."[m
+ echo "========================================"[m
+[1mdiff --git a/kiosk.sh b/kiosk.sh[m
+[1mindex 9ed9a2e..c4bc9cc 100644[m
+[1m--- a/kiosk.sh[m
+[1m+++ b/kiosk.sh[m
+[36m@@ -19,13 +19,27 @@[m [melse[m
+     PI_MODE=false[m
+ fi[m
+ [m
+[32m+[m[32m# Check if port 5501 is already in use[m
+[32m+[m[32mif lsof -Pi :5501 -sTCP:LISTEN -t >/dev/null 2>&1; then[m
+[32m+[m[32m    echo "Port 5501 is already in use. Killing existing process..."[m
+[32m+[m[32m    lsof -ti:5501 | xargs kill -9 2>/dev/null || true[m
+[32m+[m[32m    sleep 1[m
+[32m+[m[32mfi[m
+[32m+[m
+ # Start Python HTTP server in background[m
+ echo "Starting HTTP server on port 5501..."[m
+ python3 -m http.server 5501 > /dev/null 2>&1 &[m
+ SERVER_PID=$![m
+ [m
+[31m-# Wait for server to start[m
+[31m-sleep 2[m
+[32m+[m[32m# Wait for server to start and verify[m
+[32m+[m[32msleep 3[m
+[32m+[m[32mif ! lsof -Pi :5501 -sTCP:LISTEN -t >/dev/null 2>&1; then[m
+[32m+[m[32m    echo "Error: Failed to start HTTP server on port 5501"[m
+[32m+[m[32m    echo "Please check if another service is using this port"[m
+[32m+[m[32m    exit 1[m
+[32m+[m[32mfi[m
+[32m+[m
+[32m+[m[32mecho "HTTP server started successfully on port 5501"[m
+ [m
+ # Check if Chrome is installed[m
+ if command -v google-chrome &> /dev/null; then[m
+[36m@@ -54,8 +68,20 @@[m [melse[m
+     xdg-open http://localhost:5501/src/index.html[m
+ fi[m
+ [m
+[31m-# Clean up server when script exits[m
+[31m-trap "kill $SERVER_PID 2>/dev/null" EXIT[m
+[32m+[m[32m# Auto-refresh HMI every 5 minutes to prevent memory leaks[m
+[32m+[m[32mecho "Setting up auto-refresh every 5 minutes..."[m
+[32m+[m[32m([m
+[32m+[m[32m    while true; do[m
+[32m+[m[32m        sleep 300  # 5 minutes[m
+[32m+[m[32m        echo "Auto-refreshing HMI to prevent memory leaks..."[m
+[32m+[m[32m        # Send F5 key to refresh the page[m
+[32m+[m[32m        xdotool key F5 2>/dev/null || true[m
+[32m+[m[32m    done[m
+[32m+[m[32m) &[m
+[32m+[m[32mREFRESH_PID=$![m
+[32m+[m
+[32m+[m[32m# Clean up server and refresh when script exits[m
+[32m+[m[32mtrap "kill $SERVER_PID $REFRESH_PID 2>/dev/null" EXIT[m
+ [m
+ echo[m
+ echo "========================================"[m

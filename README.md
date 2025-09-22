@@ -8,6 +8,7 @@ Giao diện HMI (Human Machine Interface) cho trạm sạc xe điện với màn
 - **Thanh toán trực tiếp:** Nhập số tiền và nhấn Enter để hiện QR
 - **Bàn phím ảo:** Nhập số với format dấu phẩy tự động
 - **QR Code tự động:** Hiện QR VNPay dựa trên số tiền nhập
+- **Thông số sạc real-time:** Hiện thông số sạc AC/DC với GIF động
 - **Thanh toán qua app:** Tích hợp Rabbit EVC
 - **Kiosk mode:** Triển khai trên Windows và Raspberry Pi 4
 - **Giao diện hiện đại:** Neumorphism design với hiệu ứng 3D
@@ -93,6 +94,9 @@ npm run dev
 ## ⌨️ Phím tắt
 - **Phím 1:** Chọn Card A (AC Type2)
 - **Phím 2:** Chọn Card B (DC CCS2)
+- **Phím 4:** Hiện thông số sạc AC (sau khi có QR)
+- **Phím 5:** Hiện thông số sạc DC (sau khi có QR)
+- **Phím ESC:** Quay lại QR từ trạng thái sạc
 - **Phím 0:** Reset tất cả
 
 ## 🎨 Tính năng UI/UX
