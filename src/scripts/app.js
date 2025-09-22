@@ -468,110 +468,110 @@ function showChargingStats(cardPort) {
     card.querySelector('.card-modal-body').appendChild(statsSection);
   }
   
-  if (cardPort === 'A') {
-    // AC Charging Stats - Layout đẹp với hình xe
-    statsSection.innerHTML = `
-      <div class="charging-stats-header">
-        <div class="card-title">
-          <span class="card-letter">A</span>
-          <span class="card-type">SẠC AC</span>
-        </div>
-        <div class="kwh-status">
-          <span class="kwh-value" id="card${cardPort}Kwh">0</span>
-          <span class="kwh-unit">kWh</span>
-        </div>
-      </div>
-      <div class="charging-stats-content">
-        <div class="charging-gif-container">
-          <img src="assets/gifmaker_me.gif" alt="AC Charging" class="charging-gif">
-        </div>
-        <div class="session-info">
-          <h4>Thông tin phiên sạc AC:</h4>
-          <div class="params-container-horizontal">
-            <div class="param-group-horizontal">
-              <div class="param-label-vertical">
-                <span class="param-symbol">P</span>
-                <span class="param-unit">(W)</span>
+        if (cardPort === 'A') {
+          // AC Charging Stats - Layout với gif khi đang sạc
+          statsSection.innerHTML = `
+            <div class="charging-stats-header">
+              <div class="card-title">
+                <span class="card-letter">A</span>
+                <span class="card-type">SẠC AC</span>
               </div>
-              <span class="param-colon">:</span>
-              <div class="param-value" id="card${cardPort}Power">0</div>
-            </div>
-            <div class="param-group-horizontal">
-              <div class="param-label-vertical">
-                <span class="param-symbol">E</span>
-                <span class="param-unit">(kWh)</span>
-              </div>
-              <span class="param-colon">:</span>
-              <div class="param-value" id="card${cardPort}Energy">0</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  } else {
-    // DC Charging Stats - Layout đẹp với hình xe
-    statsSection.innerHTML = `
-      <div class="charging-stats-header">
-        <div class="card-title">
-          <span class="card-letter">B</span>
-          <span class="card-type">SẠC DC</span>
-        </div>
-        <div class="kwh-status">
-          <span class="kwh-value" id="card${cardPort}Kwh">0</span>
-          <span class="kwh-unit">kWh</span>
-        </div>
-      </div>
-      <div class="charging-stats-content">
-        <div class="charging-gif-container">
-          <img src="assets/gifmaker_me.gif" alt="DC Charging" class="charging-gif">
-          <div class="soc-display">
-            <span class="soc-value" id="card${cardPort}Soc">0%</span>
-          </div>
-        </div>
-        <div class="session-info">
-          <h4>Thông tin phiên sạc DC:</h4>
-          <div class="params-container-2x2">
-            <div class="param-row-2x2">
-              <div class="param-group-horizontal">
-                <div class="param-label-vertical">
-                  <span class="param-symbol">U</span>
-                  <span class="param-unit">(V)</span>
-                </div>
-                <span class="param-colon">:</span>
-                <div class="param-value" id="card${cardPort}Voltage">0.0</div>
-              </div>
-              <div class="param-group-horizontal">
-                <div class="param-label-vertical">
-                  <span class="param-symbol">I</span>
-                  <span class="param-unit">(A)</span>
-                </div>
-                <span class="param-colon">:</span>
-                <div class="param-value" id="card${cardPort}Current">0.0</div>
+              <div class="kwh-status">
+                <span class="kwh-value" id="card${cardPort}Kwh">0</span>
+                <span class="kwh-unit">kWh</span>
               </div>
             </div>
-            <div class="param-row-2x2">
-              <div class="param-group-horizontal">
-                <div class="param-label-vertical">
-                  <span class="param-symbol">P</span>
-                  <span class="param-unit">(W)</span>
-                </div>
-                <span class="param-colon">:</span>
-                <div class="param-value" id="card${cardPort}Power">0</div>
+            <div class="charging-stats-content">
+              <div class="charging-gif-container">
+                <img src="assets/gifmaker_me.gif" alt="AC Charging" class="charging-gif">
               </div>
-              <div class="param-group-horizontal">
-                <div class="param-label-vertical">
-                  <span class="param-symbol">E</span>
-                  <span class="param-unit">(kWh)</span>
+              <div class="session-info">
+                <h4>Thông tin phiên sạc AC:</h4>
+                <div class="params-container-horizontal">
+                  <div class="param-group-horizontal">
+                    <div class="param-label-vertical">
+                      <span class="param-symbol">P</span>
+                      <span class="param-unit">(W)</span>
+                    </div>
+                    <span class="param-colon">:</span>
+                    <div class="param-value" id="card${cardPort}Power">0</div>
+                  </div>
+                  <div class="param-group-horizontal">
+                    <div class="param-label-vertical">
+                      <span class="param-symbol">E</span>
+                      <span class="param-unit">(kWh)</span>
+                    </div>
+                    <span class="param-colon">:</span>
+                    <div class="param-value" id="card${cardPort}Energy">0</div>
+                  </div>
                 </div>
-                <span class="param-colon">:</span>
-                <div class="param-value" id="card${cardPort}Energy">0</div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }
+          `;
+        } else {
+          // DC Charging Stats - Layout với gif khi đang sạc
+          statsSection.innerHTML = `
+            <div class="charging-stats-header">
+              <div class="card-title">
+                <span class="card-letter">B</span>
+                <span class="card-type">SẠC DC</span>
+              </div>
+              <div class="kwh-status">
+                <span class="kwh-value" id="card${cardPort}Kwh">0</span>
+                <span class="kwh-unit">kWh</span>
+              </div>
+            </div>
+            <div class="charging-stats-content">
+              <div class="charging-gif-container">
+                <img src="assets/gifmaker_me.gif" alt="DC Charging" class="charging-gif">
+                <div class="soc-display">
+                  <span class="soc-value" id="card${cardPort}Soc">0%</span>
+                </div>
+              </div>
+              <div class="session-info">
+                <h4>Thông tin phiên sạc DC:</h4>
+                <div class="params-container-2x2">
+                  <div class="param-row-2x2">
+                    <div class="param-group-horizontal">
+                      <div class="param-label-vertical">
+                        <span class="param-symbol">U</span>
+                        <span class="param-unit">(V)</span>
+                      </div>
+                      <span class="param-colon">:</span>
+                      <div class="param-value" id="card${cardPort}Voltage">0.0</div>
+                    </div>
+                    <div class="param-group-horizontal">
+                      <div class="param-label-vertical">
+                        <span class="param-symbol">I</span>
+                        <span class="param-unit">(A)</span>
+                      </div>
+                      <span class="param-colon">:</span>
+                      <div class="param-value" id="card${cardPort}Current">0.0</div>
+                    </div>
+                  </div>
+                  <div class="param-row-2x2">
+                    <div class="param-group-horizontal">
+                      <div class="param-label-vertical">
+                        <span class="param-symbol">P</span>
+                        <span class="param-unit">(W)</span>
+                      </div>
+                      <span class="param-colon">:</span>
+                      <div class="param-value" id="card${cardPort}Power">0</div>
+                    </div>
+                    <div class="param-group-horizontal">
+                      <div class="param-label-vertical">
+                        <span class="param-symbol">E</span>
+                        <span class="param-unit">(kWh)</span>
+                      </div>
+                      <span class="param-colon">:</span>
+                      <div class="param-value" id="card${cardPort}Energy">0</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
   
   statsSection.style.display = 'block';
   

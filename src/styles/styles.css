@@ -622,9 +622,11 @@ body{
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4mm;
-  padding-bottom: 2mm;
-  border-bottom: 2px solid #e5e7eb;
+  margin-top: -5mm;
+  margin-bottom: 1mm;
+  padding-top: 0mm;
+  padding-bottom: 1mm;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .card-title {
@@ -644,6 +646,8 @@ body{
   font-size: 3.5mm;
   font-weight: 600;
   color: #1f2937;
+  text-align: center;
+  margin-left: 14mm;
 }
 
 .kwh-status {
@@ -672,7 +676,7 @@ body{
 .charging-stats-content {
   display: flex;
   flex-direction: column;
-  gap: 1mm;
+  gap: 0mm;
   height: 100%;
 }
 
@@ -682,14 +686,14 @@ body{
   align-items: center;
   background: #f9fafb;
   border-radius: 4mm;
-  padding: 1mm;
+  padding: -0.5mm;
   min-height: 50mm;
   position: relative;
 }
 
 .charging-gif {
-  width: 45mm;
-  height: 15mm;
+  width: 46mm;
+  height: 17mm;
   object-fit: contain;
   border-radius: 4mm;
 }
@@ -697,7 +701,7 @@ body{
 .soc-display {
   position: absolute;
   top: 2mm;
-  right: 2mm;
+  left: 21mm;
   background: #10b981;
   color: white;
   padding: 1mm 2mm;

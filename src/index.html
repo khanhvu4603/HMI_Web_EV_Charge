@@ -39,25 +39,28 @@
                 <span class="kwh-text">kWh</span>
               </div>
             </div>
-            <div class="charging-gif-container">
-              <img src="assets/gifmaker_me.gif" alt="AC Charging" class="charging-gif">
-            </div>
-            <div class="charging-params-horizontal">
-              <div class="param-group-horizontal">
-                <div class="param-label-vertical">
-                  <span class="param-symbol">P</span>
-                  <span class="param-unit">(W)</span>
-                </div>
-                <span class="param-colon">:</span>
-                <div class="param-value" id="cardAPower">0</div>
+            <div class="charging-gun-container">
+              <div class="charging-gun">
+                <div class="gun-body"></div>
+                <div class="gun-cable"></div>
+                <div class="gun-tip"></div>
               </div>
-              <div class="param-group-horizontal">
-                <div class="param-label-vertical">
-                  <span class="param-symbol">E</span>
-                  <span class="param-unit">(kWh)</span>
+              <div class="charging-gun">
+                <div class="gun-body"></div>
+                <div class="gun-cable"></div>
+                <div class="gun-tip"></div>
+              </div>
+            </div>
+            <div class="charging-params-grid">
+              <div class="param-group">
+                <div class="param-item">
+                  <span class="param-label">P (W):</span>
+                  <span class="param-value" id="cardAPower">0</span>
                 </div>
-                <span class="param-colon">:</span>
-                <div class="param-value" id="cardAEnergy">0</div>
+                <div class="param-item">
+                  <span class="param-label">E (kWh):</span>
+                  <span class="param-value" id="cardAEnergy">0</span>
+                </div>
               </div>
             </div>
           </div>
@@ -149,44 +152,35 @@
                 <span class="kwh-text">kWh</span>
               </div>
             </div>
-            <div class="charging-gif-container">
-              <img src="assets/gifmaker_me.gif" alt="DC Charging" class="charging-gif">
-            </div>
-            <div class="charging-params-2x2">
-              <div class="param-row-2x2">
-                <div class="param-group-horizontal">
-                  <div class="param-label-vertical">
-                    <span class="param-symbol">U</span>
-                    <span class="param-unit">(V)</span>
-                  </div>
-                  <span class="param-colon">:</span>
-                  <div class="param-value" id="cardBVoltage">0.0</div>
-                </div>
-                <div class="param-group-horizontal">
-                  <div class="param-label-vertical">
-                    <span class="param-symbol">I</span>
-                    <span class="param-unit">(A)</span>
-                  </div>
-                  <span class="param-colon">:</span>
-                  <div class="param-value" id="cardBCurrent">0.0</div>
-                </div>
+            <div class="charging-gun-container">
+              <div class="charging-gun">
+                <div class="gun-body"></div>
+                <div class="gun-cable"></div>
+                <div class="gun-tip"></div>
               </div>
-              <div class="param-row-2x2">
-                <div class="param-group-horizontal">
-                  <div class="param-label-vertical">
-                    <span class="param-symbol">P</span>
-                    <span class="param-unit">(W)</span>
-                  </div>
-                  <span class="param-colon">:</span>
-                  <div class="param-value" id="cardBPower">0</div>
+              <div class="charging-gun">
+                <div class="gun-body"></div>
+                <div class="gun-cable"></div>
+                <div class="gun-tip"></div>
+              </div>
+            </div>
+            <div class="charging-params-grid">
+              <div class="param-group">
+                <div class="param-item">
+                  <span class="param-label">U (V):</span>
+                  <span class="param-value" id="cardBVoltage">0.0</span>
                 </div>
-                <div class="param-group-horizontal">
-                  <div class="param-label-vertical">
-                    <span class="param-symbol">E</span>
-                    <span class="param-unit">(kWh)</span>
-                  </div>
-                  <span class="param-colon">:</span>
-                  <div class="param-value" id="cardBEnergy">0</div>
+                <div class="param-item">
+                  <span class="param-label">I (A):</span>
+                  <span class="param-value" id="cardBCurrent">0.0</span>
+                </div>
+                <div class="param-item">
+                  <span class="param-label">P (W):</span>
+                  <span class="param-value" id="cardBPower">0</span>
+                </div>
+                <div class="param-item">
+                  <span class="param-label">E (kWh):</span>
+                  <span class="param-value" id="cardBEnergy">0</span>
                 </div>
               </div>
             </div>
