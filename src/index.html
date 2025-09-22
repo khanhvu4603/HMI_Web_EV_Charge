@@ -30,6 +30,37 @@
           <figure class="figure">
             <img src="assets/AC_sung.png" alt="Đầu sạc AC Type 2" onerror="this.src='assets/AC_sung.png'"/>
           </figure>
+          <!-- Thông số sạc AC -->
+          <div class="charging-params" id="cardAChargingParams" style="display: none;">
+            <div class="charging-params-header">
+              <span class="charging-type">AC</span>
+              <div class="kwh-indicator">
+                <span class="kwh-checkbox">✓</span>
+                <span class="kwh-text">kWh</span>
+              </div>
+            </div>
+            <div class="charging-gif-container">
+              <img src="assets/gifmaker_me.gif" alt="AC Charging" class="charging-gif">
+            </div>
+            <div class="charging-params-horizontal">
+              <div class="param-group-horizontal">
+                <div class="param-label-vertical">
+                  <span class="param-symbol">P</span>
+                  <span class="param-unit">(W)</span>
+                </div>
+                <span class="param-colon">:</span>
+                <div class="param-value" id="cardAPower">0</div>
+              </div>
+              <div class="param-group-horizontal">
+                <div class="param-label-vertical">
+                  <span class="param-symbol">E</span>
+                  <span class="param-unit">(kWh)</span>
+                </div>
+                <span class="param-colon">:</span>
+                <div class="param-value" id="cardAEnergy">0</div>
+              </div>
+            </div>
+          </div>
         </div>
         <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
         <div class="card-buttons" id="cardAButtons" style="display: none;">
@@ -109,6 +140,57 @@
           <figure class="figure">
             <img src="assets/DC_sung.png" alt="Đầu sạc DC CCS" onerror="this.src='assets/DC_sung.png'"/>
           </figure>
+          <!-- Thông số sạc DC -->
+          <div class="charging-params" id="cardBChargingParams" style="display: none;">
+            <div class="charging-params-header">
+              <span class="charging-type">DC</span>
+              <div class="kwh-indicator">
+                <span class="kwh-checkbox">✓</span>
+                <span class="kwh-text">kWh</span>
+              </div>
+            </div>
+            <div class="charging-gif-container">
+              <img src="assets/gifmaker_me.gif" alt="DC Charging" class="charging-gif">
+            </div>
+            <div class="charging-params-2x2">
+              <div class="param-row-2x2">
+                <div class="param-group-horizontal">
+                  <div class="param-label-vertical">
+                    <span class="param-symbol">U</span>
+                    <span class="param-unit">(V)</span>
+                  </div>
+                  <span class="param-colon">:</span>
+                  <div class="param-value" id="cardBVoltage">0.0</div>
+                </div>
+                <div class="param-group-horizontal">
+                  <div class="param-label-vertical">
+                    <span class="param-symbol">I</span>
+                    <span class="param-unit">(A)</span>
+                  </div>
+                  <span class="param-colon">:</span>
+                  <div class="param-value" id="cardBCurrent">0.0</div>
+                </div>
+              </div>
+              <div class="param-row-2x2">
+                <div class="param-group-horizontal">
+                  <div class="param-label-vertical">
+                    <span class="param-symbol">P</span>
+                    <span class="param-unit">(W)</span>
+                  </div>
+                  <span class="param-colon">:</span>
+                  <div class="param-value" id="cardBPower">0</div>
+                </div>
+                <div class="param-group-horizontal">
+                  <div class="param-label-vertical">
+                    <span class="param-symbol">E</span>
+                    <span class="param-unit">(kWh)</span>
+                  </div>
+                  <span class="param-colon">:</span>
+                  <div class="param-value" id="cardBEnergy">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
         <div class="card-buttons" id="cardBButtons" style="display: none;">

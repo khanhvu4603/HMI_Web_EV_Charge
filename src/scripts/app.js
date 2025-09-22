@@ -85,6 +85,8 @@ function toggleCardButtons(port, visible){
   const contentMain = card.querySelector('.content-main');
   const meta = card.querySelector('.meta');
   const cardButtons = card.querySelector('.card-buttons');
+  const chargingParams = document.getElementById(`card${port}ChargingParams`);
+  
   if (visible === undefined) visible = !(port==='A' ? cardAButtonsVisible : cardBButtonsVisible);
   console.log(`Current state - port: ${port}, cardAButtonsVisible: ${cardAButtonsVisible}, cardBButtonsVisible: ${cardBButtonsVisible}, new visible: ${visible}`);
   
@@ -92,14 +94,16 @@ function toggleCardButtons(port, visible){
     contentMain && (contentMain.style.display = 'none');
     meta && (meta.style.display = 'none');
     cardButtons && (cardButtons.style.display = 'flex');
+    chargingParams && (chargingParams.style.display = 'flex');
     if (port==='A') cardAButtonsVisible = true; else cardBButtonsVisible = true;
-    console.log(`Card ${port} buttons shown`);
+    console.log(`Card ${port} buttons and charging params shown`);
     } else {
     contentMain && (contentMain.style.display = 'flex');
     meta && (meta.style.display = 'block');
     cardButtons && (cardButtons.style.display = 'none');
+    chargingParams && (chargingParams.style.display = 'none');
     if (port==='A') cardAButtonsVisible = false; else cardBButtonsVisible = false;
-    console.log(`Card ${port} buttons hidden`);
+    console.log(`Card ${port} buttons and charging params hidden`);
   }
 }
 function toggleCardAButtons(){ toggleCardButtons('A'); }
@@ -465,53 +469,104 @@ function showChargingStats(cardPort) {
   }
   
   if (cardPort === 'A') {
-    // AC Charging Stats
+    // AC Charging Stats - Layout đẹp với hình xe
     statsSection.innerHTML = `
       <div class="charging-stats-header">
-        <h3>Phiên sạc AC</h3>
+        <div class="card-title">
+          <span class="card-letter">A</span>
+          <span class="card-type">SẠC AC</span>
+        </div>
+        <div class="kwh-status">
+          <span class="kwh-value" id="card${cardPort}Kwh">0</span>
+          <span class="kwh-unit">kWh</span>
+        </div>
       </div>
       <div class="charging-stats-content">
-        <div class="charging-image">
+        <div class="charging-gif-container">
           <img src="assets/gifmaker_me.gif" alt="AC Charging" class="charging-gif">
         </div>
-        <div class="charging-params">
-          <div class="param-item">
-            <span class="param-label">P (W):</span>
-            <span class="param-value" id="card${cardPort}Power">0</span>
-          </div>
-          <div class="param-item">
-            <span class="param-label">E (kWh):</span>
-            <span class="param-value" id="card${cardPort}Energy">0</span>
+        <div class="session-info">
+          <h4>Thông tin phiên sạc AC:</h4>
+          <div class="params-container-horizontal">
+            <div class="param-group-horizontal">
+              <div class="param-label-vertical">
+                <span class="param-symbol">P</span>
+                <span class="param-unit">(W)</span>
+              </div>
+              <span class="param-colon">:</span>
+              <div class="param-value" id="card${cardPort}Power">0</div>
+            </div>
+            <div class="param-group-horizontal">
+              <div class="param-label-vertical">
+                <span class="param-symbol">E</span>
+                <span class="param-unit">(kWh)</span>
+              </div>
+              <span class="param-colon">:</span>
+              <div class="param-value" id="card${cardPort}Energy">0</div>
+            </div>
           </div>
         </div>
       </div>
     `;
   } else {
-    // DC Charging Stats
+    // DC Charging Stats - Layout đẹp với hình xe
     statsSection.innerHTML = `
       <div class="charging-stats-header">
-        <h3>Phiên sạc DC</h3>
+        <div class="card-title">
+          <span class="card-letter">B</span>
+          <span class="card-type">SẠC DC</span>
+        </div>
+        <div class="kwh-status">
+          <span class="kwh-value" id="card${cardPort}Kwh">0</span>
+          <span class="kwh-unit">kWh</span>
+        </div>
       </div>
       <div class="charging-stats-content">
-        <div class="charging-image">
+        <div class="charging-gif-container">
           <img src="assets/gifmaker_me.gif" alt="DC Charging" class="charging-gif">
+          <div class="soc-display">
+            <span class="soc-value" id="card${cardPort}Soc">0%</span>
+          </div>
         </div>
-        <div class="charging-params">
-          <div class="param-item">
-            <span class="param-label">U (V):</span>
-            <span class="param-value" id="card${cardPort}Voltage">0</span>
-          </div>
-          <div class="param-item">
-            <span class="param-label">I (A):</span>
-            <span class="param-value" id="card${cardPort}Current">0</span>
-          </div>
-          <div class="param-item">
-            <span class="param-label">P (W):</span>
-            <span class="param-value" id="card${cardPort}Power">0</span>
-          </div>
-          <div class="param-item">
-            <span class="param-label">E (kWh):</span>
-            <span class="param-value" id="card${cardPort}Energy">0</span>
+        <div class="session-info">
+          <h4>Thông tin phiên sạc DC:</h4>
+          <div class="params-container-2x2">
+            <div class="param-row-2x2">
+              <div class="param-group-horizontal">
+                <div class="param-label-vertical">
+                  <span class="param-symbol">U</span>
+                  <span class="param-unit">(V)</span>
+                </div>
+                <span class="param-colon">:</span>
+                <div class="param-value" id="card${cardPort}Voltage">0.0</div>
+              </div>
+              <div class="param-group-horizontal">
+                <div class="param-label-vertical">
+                  <span class="param-symbol">I</span>
+                  <span class="param-unit">(A)</span>
+                </div>
+                <span class="param-colon">:</span>
+                <div class="param-value" id="card${cardPort}Current">0.0</div>
+              </div>
+            </div>
+            <div class="param-row-2x2">
+              <div class="param-group-horizontal">
+                <div class="param-label-vertical">
+                  <span class="param-symbol">P</span>
+                  <span class="param-unit">(W)</span>
+                </div>
+                <span class="param-colon">:</span>
+                <div class="param-value" id="card${cardPort}Power">0</div>
+              </div>
+              <div class="param-group-horizontal">
+                <div class="param-label-vertical">
+                  <span class="param-symbol">E</span>
+                  <span class="param-unit">(kWh)</span>
+                </div>
+                <span class="param-colon">:</span>
+                <div class="param-value" id="card${cardPort}Energy">0</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -761,7 +816,7 @@ function testKeyboard() {
 }
 
 // ----- Expose to window -----
-const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handleDirectPayment, handleAppPayment, resetAllCards, handleGlobalReset, testKeyboard, showCardPaymentModal, closeCardPaymentModal, confirmCardDirectPayment, resetCard: function(p){
+const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handleDirectPayment, handleAppPayment, resetAllCards, handleGlobalReset, testKeyboard, toggleCardButtons, showCardPaymentModal, closeCardPaymentModal, confirmCardDirectPayment, resetCard: function(p){
   const card = document.querySelector(`.card[data-port="${p}"]`); if (!card) return;
   const contentMain = card.querySelector('.content-main');
   const meta = card.querySelector('.meta');
@@ -779,6 +834,6 @@ const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handle
   if (modal){ const isec = modal.querySelector('.card-input-section'); isec && (isec.style.display='block'); }
   const pollInterval = Store.get(`paymentPolling_${p}`); if (pollInterval){ clearInterval(pollInterval); Store.del(`paymentPolling_${p}`); }
   if (p==='A') cardAButtonsVisible=false; else cardBButtonsVisible=false;
-}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, checkPaymentStatus, cancelPayment, showChargingStats, hideChargingStats, hideFooterButtons, showFooterButtons, expandCardForChargingStats, collapseCardFromChargingStats };
+}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, toggleCardButtons, checkPaymentStatus, cancelPayment, showChargingStats, hideChargingStats, hideFooterButtons, showFooterButtons, expandCardForChargingStats, collapseCardFromChargingStats };
 for (const [k,v] of Object.entries(actionMap)) window[k] = v;
 

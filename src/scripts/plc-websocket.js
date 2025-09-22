@@ -86,6 +86,12 @@ class PLCWebSocketClient {
             command: 'subscribe_registers', 
             registers: [0, 1] 
         });
+        
+        // Đăng ký đọc thanh ghi thông số (2-8) - chỉ AC và DC cần thiết
+        this.sendCommand({ 
+            command: 'subscribe_registers', 
+            registers: [2, 3, 4, 5, 6, 7, 8] 
+        });
     }
     
     onDisconnected() {
@@ -129,19 +135,19 @@ class PLCWebSocketClient {
         // Cập nhật trạng thái khung A từ register0
         if (data.register0 !== undefined) {
             this.chargingStatus.khungA = data.register0;
-            console.log(`🔄 Register 0 = ${data.register0} → ${data.register0 === 0 ? 'Hiện "Vui lòng cắm sạc để bắt đầu"' : 'Hiện nút "Bắt đầu"'}`);
+            console.log(`🔄 Register 0 = ${data.register0} → ${data.register0 === 1 ? 'Toggle Card A (giống nhấn phím 1)' : 'Reset Card A'}`);
             
-            // Cập nhật UI cho khung A
-            this.updateKhungAStatus();
+            // Toggle Card A dựa trên Register 0
+            this.toggleCardFromPLC('A', data.register0);
         }
         
         // Cập nhật trạng thái khung B từ register1
         if (data.register1 !== undefined) {
             this.chargingStatus.khungB = data.register1;
-            console.log(`🔄 Register 1 = ${data.register1} → ${data.register1 === 0 ? 'Hiện "Vui lòng cắm sạc để bắt đầu"' : 'Hiện nút "Bắt đầu"'}`);
+            console.log(`🔄 Register 1 = ${data.register1} → ${data.register1 === 1 ? 'Toggle Card B (giống nhấn phím 2)' : 'Reset Card B'}`);
             
-            // Cập nhật UI cho khung B
-            this.updateKhungBStatus();
+            // Toggle Card B dựa trên Register 1
+            this.toggleCardFromPLC('B', data.register1);
         }
         
         // Hiển thị thông báo tổng hợp
@@ -151,6 +157,9 @@ class PLCWebSocketClient {
         // Cập nhật UI với dữ liệu mới từ PLC
         this.updateChargingDisplay(data);
         this.updateChargingStatus(data);
+        
+        // Cập nhật thông số sạc từ các thanh ghi
+        this.updateChargingParametersFromRegisters(data);
     }
     
     updateConnectionStatus(connected, message) {
@@ -308,6 +317,89 @@ class PLCWebSocketClient {
     updateKhungBWithDefaultMessage() {
         // Có thể thêm logic hiển thị thông báo mặc định cho khung B
         console.log('✅ Khung B: Showing default message');
+    }
+    
+    // Toggle card từ PLC Register
+    toggleCardFromPLC(cardPort, registerValue) {
+        console.log(`🔄 PLC Toggle Card ${cardPort}: Register = ${registerValue}`);
+        
+        // Chỉ hoạt động trên trang chủ
+        const currentPage = window.location.pathname.split('/').pop();
+        if (currentPage !== 'index.html' && !window.location.pathname.endsWith('/')) {
+            console.log(`⚠️ Not on main page, skipping card toggle for ${cardPort}`);
+            return;
+        }
+        
+        // Kiểm tra xem function toggle có sẵn không
+        if (typeof window.toggleCardButtons !== 'function') {
+            console.log(`❌ toggleCardButtons function not available`);
+            return;
+        }
+        
+        if (registerValue === 1) {
+            // Register = 1: Toggle card (hiển thị buttons)
+            console.log(`✅ PLC: Showing Card ${cardPort} buttons (Register = 1)`);
+            window.toggleCardButtons(cardPort, true);
+        } else {
+            // Register = 0: Reset card (ẩn buttons, về trạng thái ban đầu)
+            console.log(`✅ PLC: Hiding Card ${cardPort} buttons (Register = 0)`);
+            window.toggleCardButtons(cardPort, false);
+        }
+    }
+    
+    // Cập nhật thông số sạc từ các thanh ghi PLC
+    updateChargingParametersFromRegisters(data) {
+        // Mapping thanh ghi với thông số sạc theo bảng quy định
+        const registerMapping = {
+            // AC Parameters (Card A)
+            2: { elementId: 'cardAPower', type: 'AC', param: 'P' },      // P (AC)
+            3: { elementId: 'cardAEnergy', type: 'AC', param: 'E' },     // E (AC)  
+            4: { elementId: 'cardAKwh', type: 'AC', param: 'kWh' },      // kWh (AC)
+            
+            // DC Parameters (Card B) - chỉ có U, I và SOC
+            5: { elementId: 'cardBKwh', type: 'DC', param: 'kWh' },      // kWh (DC)
+            6: { elementId: 'cardBSoc', type: 'DC', param: 'SOC' },      // SOC (DC)
+            7: { elementId: 'cardBVoltage', type: 'DC', param: 'U' },    // U (DC)
+            8: { elementId: 'cardBCurrent', type: 'DC', param: 'I' }     // I (DC)
+        };
+        
+        // Cập nhật từng thanh ghi
+        Object.keys(registerMapping).forEach(registerNum => {
+            const registerKey = `register${registerNum}`;
+            const value = data[registerKey];
+            
+            if (value !== undefined) {
+                const mapping = registerMapping[registerNum];
+                console.log(`📊 Register ${registerNum} (${mapping.type} ${mapping.param}): ${value}`);
+                
+                // Cập nhật giá trị hiển thị
+                this.updateChargingParameter(mapping.elementId, value, mapping.type, mapping.param);
+            }
+        });
+    }
+    
+    // Cập nhật thông số sạc cụ thể
+    updateChargingParameter(elementId, value, type, param) {
+        const element = document.getElementById(elementId);
+        if (!element) {
+            console.log(`❌ Element not found: ${elementId}`);
+            return;
+        }
+        
+        // Format giá trị dựa trên loại thông số
+        let formattedValue = value;
+        if (param === 'SOC') {
+            formattedValue = Math.round(value) + '%';
+        } else if (param === 'U' || param === 'I') {
+            formattedValue = value.toFixed(1);
+        } else if (param === 'P' || param === 'E' || param === 'kWh') {
+            formattedValue = Math.round(value);
+        } else {
+            formattedValue = value.toFixed(1);
+        }
+        
+        element.textContent = formattedValue;
+        console.log(`✅ ${elementId} (${type} ${param}): ${formattedValue}`);
     }
     
     updateValue(elementId, value) {

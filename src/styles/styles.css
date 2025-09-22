@@ -254,6 +254,7 @@ body{
   border-radius: 8mm;
   padding: 6mm;
   z-index: 1000;
+  overflow: hidden;
   border: 2px solid #e2e8f0;
 }
 
@@ -305,14 +306,6 @@ body{
   margin-bottom: 1mm;
 }
 
-.charging-gif {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  border-radius: 4mm;
-  border: 2px solid #e2e8f0;
-}
 
 .charging-params {
   display: grid;
@@ -622,6 +615,489 @@ body{
   position: relative;
   z-index: 1;
   padding-bottom: 0mm;
+}
+
+/* ====== Charging Statistics Layout ====== */
+.charging-stats-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4mm;
+  padding-bottom: 2mm;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+
+.card-letter {
+  font-size: 8mm;
+  font-weight: 700;
+  color: #10b981;
+  line-height: 1;
+}
+
+.card-type {
+  font-size: 3.5mm;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.kwh-status {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+  padding: 2mm 4mm;
+  background: #f3f4f6;
+  border-radius: 3mm;
+  border: 2px solid #d1d5db;
+}
+
+.kwh-value {
+  font-size: 4mm;
+  font-weight: 700;
+  color: #1f2937;
+  font-family: monospace;
+}
+
+.kwh-unit {
+  font-size: 2.5mm;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.charging-stats-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  height: 100%;
+}
+
+.charging-gif-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f9fafb;
+  border-radius: 4mm;
+  padding: 1mm;
+  min-height: 50mm;
+  position: relative;
+}
+
+.charging-gif {
+  width: 45mm;
+  height: 15mm;
+  object-fit: contain;
+  border-radius: 4mm;
+}
+
+.soc-display {
+  position: absolute;
+  top: 2mm;
+  right: 2mm;
+  background: #10b981;
+  color: white;
+  padding: 1mm 2mm;
+  border-radius: 2mm;
+  font-size: 2.5mm;
+  font-weight: 700;
+}
+
+.session-info h4 {
+  font-size: 3mm;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 2mm 0;
+}
+
+.params-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+}
+
+.param-row {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  padding: 2mm;
+  background: #f9fafb;
+  border-radius: 3mm;
+  border: 1px solid #e5e7eb;
+}
+
+.param-label {
+  font-size: 2.8mm;
+  font-weight: 600;
+  color: #374151;
+  min-width: 12mm;
+}
+
+.param-value {
+  font-size: 2.8mm;
+  font-weight: 700;
+  color: #059669;
+  font-family: monospace;
+  background: white;
+  padding: 1mm 2mm;
+  border-radius: 2mm;
+  border: 1px solid #d1d5db;
+  min-width: 8mm;
+  text-align: center;
+}
+
+/* ====== Horizontal Layout for Card A ====== */
+.params-container-horizontal {
+  display: flex;
+  justify-content: space-between;
+  gap: 4mm;
+  padding: 2mm;
+  background: #f9fafb;
+  border-radius: 3mm;
+  border: 1px solid #e5e7eb;
+}
+
+.param-group-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  flex: 1;
+  justify-content: center;
+}
+
+.param-label-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+}
+
+.param-symbol {
+  font-size: 4mm;
+  font-weight: 700;
+  color: #10b981;
+  line-height: 1;
+}
+
+.param-unit {
+  font-size: 2.5mm;
+  font-weight: 600;
+  color: #10b981;
+}
+
+.param-colon {
+  font-size: 3mm;
+  font-weight: 700;
+  color: #10b981;
+  margin: 0 1mm;
+}
+
+.param-group-horizontal .param-value {
+  background: white;
+  border: 2px solid #10b981;
+  color: #10b981;
+  padding: 1.5mm 3mm;
+  border-radius: 2mm;
+  min-width: 12mm;
+  text-align: center;
+  font-size: 3mm;
+  font-weight: 700;
+}
+
+/* ====== 2x2 Layout for Card B ====== */
+.params-container-2x2 {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  padding: 2mm;
+  background: #f9fafb;
+  border-radius: 3mm;
+  border: 1px solid #e5e7eb;
+}
+
+.param-row-2x2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.param-row-2x2 .param-group-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  flex: 1;
+  justify-content: center;
+}
+
+.param-row-2x2 .param-label-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+}
+
+.param-row-2x2 .param-symbol {
+  font-size: 4mm;
+  font-weight: 700;
+  color: #10b981;
+  line-height: 1;
+}
+
+.param-row-2x2 .param-unit {
+  font-size: 2.5mm;
+  font-weight: 600;
+  color: #10b981;
+}
+
+.param-row-2x2 .param-colon {
+  font-size: 3mm;
+  font-weight: 700;
+  color: #10b981;
+  margin: 0 1mm;
+}
+
+.param-row-2x2 .param-group-horizontal .param-value {
+  background: white;
+  border: 2px solid #10b981;
+  color: #10b981;
+  padding: 1.5mm 3mm;
+  border-radius: 2mm;
+  min-width: 12mm;
+  text-align: center;
+  font-size: 3mm;
+  font-weight: 700;
+}
+
+/* ====== Charging Parameters (for card display) ====== */
+.charging-params {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  padding: 3mm;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4mm;
+  margin-top: 2mm;
+}
+
+.charging-params-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2mm;
+}
+
+.charging-type {
+  font-size: 3mm;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.kwh-indicator {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+}
+
+.kwh-checkbox {
+  width: 3mm;
+  height: 3mm;
+  background: #10b981;
+  border-radius: 1mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 2mm;
+  font-weight: bold;
+}
+
+.kwh-text {
+  font-size: 2.5mm;
+  font-weight: 600;
+  color: #10b981;
+}
+
+.charging-gif-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f3f4f6;
+  border-radius: 3mm;
+  padding: 2mm;
+  min-height: 12mm;
+  margin-bottom: 2mm;
+}
+
+
+.charging-params-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm;
+}
+
+.param-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+}
+
+.param-item {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+  padding: 1mm 2mm;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 2mm;
+  border: 1px solid #e5e7eb;
+  min-width: 20mm;
+  justify-content: center;
+}
+
+.param-label {
+  font-weight: 600;
+  color: #374151;
+  font-size: 2.8mm;
+}
+
+.param-value {
+  font-weight: 700;
+  color: #059669;
+  font-family: monospace;
+  font-size: 2.8mm;
+  min-width: 8mm;
+  text-align: center;
+}
+
+.param-unit {
+  font-size: 2mm;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* ====== Horizontal Layout for Card A in charging-params ====== */
+.charging-params-horizontal {
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+  padding: 2mm;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 2mm;
+  border: 1px solid #e5e7eb;
+}
+
+.charging-params .param-group-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 1.5mm;
+  flex: 1;
+  justify-content: center;
+}
+
+.charging-params .param-label-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5mm;
+}
+
+.charging-params .param-symbol {
+  font-size: 3mm;
+  font-weight: 700;
+  color: #10b981;
+  line-height: 1;
+}
+
+.charging-params .param-unit {
+  font-size: 2mm;
+  font-weight: 600;
+  color: #10b981;
+}
+
+.charging-params .param-colon {
+  font-size: 2.5mm;
+  font-weight: 700;
+  color: #10b981;
+  margin: 0 1mm;
+}
+
+.charging-params .param-group-horizontal .param-value {
+  background: white;
+  border: 2px solid #10b981;
+  color: #10b981;
+  padding: 1mm 2mm;
+  border-radius: 1.5mm;
+  min-width: 8mm;
+  text-align: center;
+  font-size: 2.5mm;
+  font-weight: 700;
+}
+
+/* ====== 2x2 Layout for Card B in charging-params ====== */
+.charging-params-2x2 {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  padding: 2mm;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 2mm;
+  border: 1px solid #e5e7eb;
+}
+
+.charging-params .param-row-2x2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+}
+
+.charging-params .param-row-2x2 .param-group-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 1.5mm;
+  flex: 1;
+  justify-content: center;
+}
+
+.charging-params .param-row-2x2 .param-label-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5mm;
+}
+
+.charging-params .param-row-2x2 .param-symbol {
+  font-size: 3mm;
+  font-weight: 700;
+  color: #10b981;
+  line-height: 1;
+}
+
+.charging-params .param-row-2x2 .param-unit {
+  font-size: 2mm;
+  font-weight: 600;
+  color: #10b981;
+}
+
+.charging-params .param-row-2x2 .param-colon {
+  font-size: 2.5mm;
+  font-weight: 700;
+  color: #10b981;
+  margin: 0 1mm;
+}
+
+.charging-params .param-row-2x2 .param-group-horizontal .param-value {
+  background: white;
+  border: 2px solid #10b981;
+  color: #10b981;
+  padding: 1mm 2mm;
+  border-radius: 1.5mm;
+  min-width: 8mm;
+  text-align: center;
+  font-size: 2.5mm;
+  font-weight: 700;
 }
 
 .card-btn {
