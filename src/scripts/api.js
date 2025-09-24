@@ -102,7 +102,30 @@ const API = {
 
   // API Endpoints cho HMI
 
-  // Tạo ticket mới
+  // Tạo prepaid session mới (API mới)
+  createPrepaidSession({ connectorId, amount, paymentMethodId = 3 }) {
+    return this.post('/prepaid-sessions', {
+      charge_box_id: window.HMI_CONFIG.CHARGE_BOX_ID,
+      connector_id: connectorId,
+      amount: amount,
+      payment_method_id: paymentMethodId
+    });
+  },
+
+  // Lấy thông tin prepaid session
+  getPrepaidSession(sessionId) {
+    return this.get(`/prepaid-sessions/${encodeURIComponent(sessionId)}`);
+  },
+
+  // Cập nhật prepaid session
+  updatePrepaidSession(sessionId, data) {
+    return this.put(`/prepaid-sessions/${encodeURIComponent(sessionId)}`, {
+      ...data,
+      updatedAt: new Date().toISOString()
+    });
+  },
+
+  // Tạo ticket mới (legacy - giữ lại để tương thích)
   createTicket({ amount, chargePointId, connectorId, paymentMethod = 'vnpay' }) {
     return this.post('/tickets', { 
       amount, 
@@ -243,6 +266,11 @@ const API = {
   getSystemConfig() {
     return this.get('/config');
   }
+};
+
+// API bổ sung theo flow dev: start prepaid session sau khi đã thanh toán
+API.startPrepaidSession = function(sessionId) {
+  return this.post(`/prepaid-sessions/${encodeURIComponent(sessionId)}/start`);
 };
 
 // Lưu trữ dùng chung giữa các trang

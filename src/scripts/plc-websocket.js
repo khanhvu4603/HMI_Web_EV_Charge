@@ -596,23 +596,23 @@ class PLCWebSocketClient {
 let plcClient;
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('Initializing PLC WebSocket client...');
-    plcClient = new PLCWebSocketClient();
+    console.log('PLC WebSocket client disabled for testing...');
+    // plcClient = new PLCWebSocketClient();
     
-    // Khởi tạo giá trị mặc định ngay lập tức
-    plcClient.initializeDefaultValues();
+    // // Khởi tạo giá trị mặc định ngay lập tức
+    // plcClient.initializeDefaultValues();
     
-    plcClient.connect();
+    // plcClient.connect();
     
-    // Export để sử dụng global
-    window.PLCClient = plcClient;
+    // // Export để sử dụng global
+    // window.PLCClient = plcClient;
     
-    // Cập nhật trạng thái ban đầu cho các khung
-    setTimeout(() => {
-        console.log('🔄 Khởi tạo trạng thái khung A và B');
-        plcClient.updateKhungAStatus();
-        plcClient.updateKhungBStatus();
-    }, 1000);
+    // // Cập nhật trạng thái ban đầu cho các khung
+    // setTimeout(() => {
+    //     console.log('🔄 Khởi tạo trạng thái khung A và B');
+    //     plcClient.updateKhungAStatus();
+    //     plcClient.updateKhungBStatus();
+    // }, 1000);
 });
 
 // Event listener cho Ctrl+D để hiển thị debug info

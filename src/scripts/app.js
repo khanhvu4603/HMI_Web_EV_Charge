@@ -142,7 +142,7 @@ function closeCardPaymentModal(cardPort) {
   }
 }
 
-// ===== CONFIRM: tạo ticket thực tế -> render QR ảnh =====
+// ===== CONFIRM (REMOTE DEV): tạo prepaid session -> render QR ảnh =====
 async function confirmCardDirectPayment(cardPort) {
     const input = document.getElementById(`card${cardPort}AmountInput`);
   if (!input) { toast('Lỗi: Không tìm thấy ô nhập tiền'); return; }
@@ -154,27 +154,69 @@ async function confirmCardDirectPayment(cardPort) {
   }
   const amountNumber = Number(numericAmount);
 
-  showPaymentLoading(cardPort, 'Đang tạo QR VNPAY...');
+  showPaymentLoading(cardPort, 'Đang tạo session...');
 
   try {
-    const chargePointId = (Store.getChargePointId && Store.getChargePointId()) || `CP_${cardPort}`;
-    const connectorId = (Store.getConnectorId && Store.getConnectorId()) || cardPort;
+    // Mapping card port to connector ID
+    const connectorId = cardPort === 'A' ? 1 : 2;
 
-    // Tạo ticket qua backend (api.js) → trả về { id | ticketId, payUrl | qrImageDataUrl | qrCode }
-    const ticket = await API.createTicket({ amount: amountNumber, chargePointId, connectorId, paymentMethod: 'vnpay' });
+    // Tạo prepaid session qua API dev
+    const session = await API.createPrepaidSession({
+      connectorId: connectorId,
+      amount: amountNumber,
+      paymentMethodId: window.HMI_CONFIG.PAYMENT_METHODS.VNPAY // 4
+    });
 
-    // Lưu ticket id cho polling
-    const tId = ticket?.id || ticket?.ticketId;
-    if (tId) Store.setTicketId ? Store.setTicketId(tId) : Store.set('ticketId', tId);
+    // Lưu session data
+    let savedSessionId = null;
+    if (session?.data?.id) {
+      savedSessionId = session.data.id;
+      Store.setSessionId(savedSessionId);
+      Store.setSessionData(session.data);
+      console.log('Session ID saved:', savedSessionId);
+    } else if (session?.id) {
+      savedSessionId = session.id;
+      Store.setSessionId(savedSessionId);
+      Store.setSessionData(session);
+      console.log('Session ID saved (legacy):', savedSessionId);
+    }
 
-    // Render QR trong modal
-    showVNPayQR(cardPort, ticket, amountNumber);
+    // Map vnp_TxnRef -> sessionId nếu backend trả pay_url khác id
+    try {
+      const payUrl = session?.data?.pay_url || session?.data?.payment_url || session?.pay_url || session?.payment_url;
+      if (payUrl && savedSessionId) {
+        const urlObj = new URL(payUrl);
+        const txnRef = urlObj.searchParams.get('vnp_TxnRef');
+        if (txnRef) {
+          const map = (Store.get && Store.get('vnpTxnMap')) || {};
+          map[txnRef] = savedSessionId;
+          Store.set && Store.set('vnpTxnMap', map);
+          console.log('Mapped vnp_TxnRef -> sessionId', txnRef, '->', savedSessionId);
+        }
+      }
+    } catch (e) { console.warn('Could not map vnp_TxnRef:', e); }
+
+    // Ưu tiên mở trang thanh toán theo yêu cầu: dùng pay_url/payment_url từ API detail
+    const immediatePayUrl = (session?.data?.pay_url || session?.data?.payment_url || session?.pay_url || session?.payment_url || '').toString();
+    if (immediatePayUrl) {
+      showPaymentWaitingUI(cardPort, immediatePayUrl, savedSessionId);
+      try { window.open(immediatePayUrl, '_blank'); } catch (_) {}
+    } else {
+      // Nếu chưa có pay_url thì render QR (hoặc QR tạm) như trước để user vẫn có hướng dẫn
+      showVNPayQR(cardPort, session, amountNumber);
+    }
     
-    // Ẩn bàn phím ảo sau khi hiện QR
+    // Ẩn bàn phím ảo khi đã tạo giao dịch
     hideVirtualKeyboard(cardPort);
+    
+    // Bắt đầu polling trạng thái session
+    const sessionId = session?.data?.id || session?.id;
+    if (sessionId) {
+      startSessionPolling(cardPort, sessionId);
+    }
   } catch (error) {
-    console.error('Tạo ticket lỗi:', error);
-    toast('Không tạo được QR VNPAY. Kiểm tra kết nối/backend.');
+    console.error('Tạo session lỗi:', error);
+    toast('Không tạo được session. Kiểm tra kết nối/backend.');
     hidePaymentLoading(cardPort);
   }
 }
@@ -218,7 +260,7 @@ function showVNPayQR(cardPort, ticketData, amount) {
   if (modalBody) modalBody.innerHTML = '';
 
   // Lấy URL ảnh QR theo ưu tiên từ backend
-  const qrUrl = resolveQRImageUrl(ticketData);
+  let qrUrl = resolveQRImageUrl(ticketData);
 
   // Tạo container căn giữa QR tuyệt đối trong modal
   const qrContainer = document.createElement('div');
@@ -243,20 +285,114 @@ function showVNPayQR(cardPort, ticketData, amount) {
 
   modalBody.appendChild(qrContainer);
 
+  // Nếu chưa có qrUrl nhưng có session/ticket id, gọi API detail để lấy pay_url rồi cập nhật QR
+  const detailId = ticketData?.id || ticketData?.ticketId;
+  if ((!qrUrl || qrUrl.includes('No QR found')) && detailId && window.API && typeof window.API.getPrepaidSession === 'function') {
+    console.log('Fetching detail for session ID:', detailId);
+    (async () => {
+      try {
+        const detail = await API.getPrepaidSession(detailId);
+        console.log('Detail API response:', detail);
+        const fromDetail = resolveQRImageUrl(detail);
+        if (fromDetail && !fromDetail.includes('No QR found')) {
+          const img = qrContainer.querySelector('img');
+          if (img) img.src = fromDetail;
+          console.log('QR updated from detail API');
+        } else {
+          console.warn('Still no QR found in detail response');
+        }
+      } catch (e) {
+        console.warn('Could not fetch prepaid session detail for QR:', e);
+      }
+    })();
+  }
+
   // Bắt đầu polling trạng thái thanh toán
   const ticketId = ticketData?.id || ticketData?.ticketId;
   if (ticketId) startPaymentPolling(cardPort, ticketId);
 }
 
-function resolveQRImageUrl(ticketData){
-  if (ticketData?.qrImageDataUrl) return ticketData.qrImageDataUrl;
-  if (ticketData?.payUrl) return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(ticketData.payUrl)}`;
-  if (ticketData?.qrCode) return `data:image/png;base64,${ticketData.qrCode}`;
-  const base = window.HMI_CONFIG?.API_BASE_URL || '';
-  const id = ticketData?.id || ticketData?.ticketId || '';
-  const amt = ticketData?.amount || '';
-  const url = `${base}/payment/vnpay/create?ticketId=${id}&amount=${amt}`;
-  return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+// ----- UI chờ thanh toán + nút mở trang thanh toán -----
+function showPaymentWaitingUI(cardPort, payUrl, sessionId) {
+  const modal = document.getElementById(`card${cardPort}PaymentModal`);
+  if (!modal) return;
+  const modalBody = modal.querySelector('.card-modal-body');
+  const modalHeader = modal.querySelector('.card-modal-header');
+  const modalBtns = modal.querySelector('.card-modal-buttons');
+
+  if (modalHeader) modalHeader.style.display = 'none';
+  if (modalBtns) modalBtns.style.display = 'none';
+
+  hidePaymentLoading(cardPort);
+
+  if (modalBody) modalBody.innerHTML = '';
+
+  const wrap = document.createElement('div');
+  wrap.id = `card${cardPort}WaitingSection`;
+  wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:300px;padding:16px;box-sizing:border-box;margin-top:-45px;gap:16px;';
+  wrap.innerHTML = `
+    <div style="color:#fff;font-size:18px;text-align:center">Vui lòng hoàn tất thanh toán trong cửa sổ vừa mở</div>
+    <button id="card${cardPort}OpenPayBtn" style="padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:16px;cursor:pointer;">Mở lại trang thanh toán</button>
+    <div id="card${cardPort}Hint" style="color:#a3a3a3;font-size:12px;text-align:center">Hệ thống sẽ tự kiểm tra trạng thái mỗi vài giây...</div>
+  `;
+  modalBody && modalBody.appendChild(wrap);
+
+  const btn = document.getElementById(`card${cardPort}OpenPayBtn`);
+  if (btn) {
+    btn.onclick = () => { try { window.open(payUrl, '_blank'); } catch (_) {} };
+  }
+}
+
+function resolveQRImageUrl(sessionData){
+  // Ưu tiên QR code từ API response
+  if (sessionData?.qr_code) {
+    // Nếu là base64 string
+    if (sessionData.qr_code.startsWith('data:')) {
+      return sessionData.qr_code;
+    }
+    // Nếu là base64 không có prefix
+    if (sessionData.qr_code && !sessionData.qr_code.startsWith('http')) {
+      return `data:image/png;base64,${sessionData.qr_code}`;
+    }
+    // Nếu là URL
+    return sessionData.qr_code;
+  }
+  
+  // Fallback: tạo QR từ payment URL
+  if (sessionData?.payment_url) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(sessionData.payment_url)}`;
+  }
+
+  // Một số backend trả pay_url thay vì payment_url
+  if (sessionData?.pay_url) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(sessionData.pay_url)}`;
+  }
+
+  // Trường hợp response dạng { code, message, data: { pay_url, payment_url, ... } }
+  if (sessionData?.data?.payment_url) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(sessionData.data.payment_url)}`;
+  }
+  if (sessionData?.data?.pay_url) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(sessionData.data.pay_url)}`;
+  }
+  
+  // Legacy support cho ticket data
+  if (sessionData?.qrImageDataUrl) return sessionData.qrImageDataUrl;
+  if (sessionData?.payUrl) return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(sessionData.payUrl)}`;
+  if (sessionData?.qrCode) return `data:image/png;base64,${sessionData.qrCode}`;
+  
+  // Tạm thời tạo QR với thông tin session để test
+  if (sessionData?.data?.id) {
+    console.log('No payment URL found, creating QR with session info:', sessionData.data.id);
+    const sessionId = sessionData.data.id;
+    // Tạo QR với thông tin session để test (không phải payment URL)
+    const sessionInfo = `Session ID: ${sessionId}\nAmount: ${sessionData.data.initial_balance || 'N/A'}\nStatus: ${sessionData.data.status_name || 'N/A'}\n\nNote: This is a test QR code.\nPlease ask your manager for the real payment URL API.`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(sessionInfo)}`;
+  }
+  
+  // Fallback cuối cùng
+  console.warn('No QR code or payment URL found in session data:', sessionData);
+  return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzY2NjY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIFFSIGZvdW5kPC90ZXh0Pjwvc3ZnPg==';
 }
 
 // ----- Polling & status -----
@@ -311,6 +447,78 @@ async function startChargingAfterPayment(cardPort, ticket) {
   }
 }
 
+// Polling cho prepaid session (API mới)
+function startSessionPolling(cardPort, sessionId) {
+  const intervalMs = (window.HMI_CONFIG && window.HMI_CONFIG.POLL_SESSION_MS) || 5000;
+  const pollInterval = setInterval(async () => {
+    try {
+      const session = await API.getPrepaidSession(sessionId);
+      const sessionData = session?.data || session;
+      
+  // Kiểm tra status theo API response (chỉ dựa vào trạng thái thật)
+  if (sessionData?.status_name === 'Đã thanh toán' || sessionData?.status === 'paid') {
+        console.log('Payment successful for session:', sessionId);
+        clearInterval(pollInterval);
+        toast('Thanh toán thành công!');
+        // Hiển thị nút Bắt đầu sạc theo yêu cầu sếp
+        showStartChargingButton(cardPort, sessionId);
+      } else if (sessionData?.status_name === 'Thất bại' || sessionData?.status === 'failed' || sessionData?.status === 'cancelled') {
+        clearInterval(pollInterval);
+        toast('Thanh toán thất bại hoặc bị hủy!');
+        resetCard(cardPort);
+      }
+      // Nếu vẫn "Đang chờ thanh toán" thì tiếp tục polling
+    } catch (error) {
+      console.warn('Error polling session status:', error);
+    }
+  }, intervalMs);
+  Store.set && Store.set(`sessionPolling_${cardPort}`, pollInterval);
+}
+
+// Hiển thị nút "Bắt đầu sạc" trong modal sau khi đã paid
+function showStartChargingButton(cardPort, sessionId) {
+  const modal = document.getElementById(`card${cardPort}PaymentModal`);
+  if (!modal) return;
+  const modalBody = modal.querySelector('.card-modal-body');
+  if (!modalBody) return;
+
+  // Ẩn QR nếu còn hiển thị
+  const qr = document.getElementById(`card${cardPort}QRSection`);
+  if (qr) qr.style.display = 'none';
+
+  // Tạo vùng hiển thị nút
+  let startWrap = document.getElementById(`card${cardPort}StartWrap`);
+  if (!startWrap) {
+    startWrap = document.createElement('div');
+    startWrap.id = `card${cardPort}StartWrap`;
+    startWrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:16px;';
+    modalBody.appendChild(startWrap);
+  }
+  startWrap.innerHTML = `
+    <div style="color:#1db954;font-weight:600">Thanh toán thành công</div>
+    <button id="card${cardPort}StartBtn" style="padding:10px 16px;border:none;border-radius:8px;background:#10b981;color:#fff;font-size:16px;cursor:pointer;">Bắt đầu sạc</button>
+  `;
+
+  const btn = document.getElementById(`card${cardPort}StartBtn`);
+  if (btn) {
+    btn.onclick = async () => {
+      try {
+        btn.disabled = true;
+        btn.textContent = 'Đang bắt đầu...';
+        await API.startPrepaidSession(sessionId);
+        toast('Đã gửi lệnh bắt đầu sạc');
+        // Có thể điều hướng/hiển thị thông số sạc sau đó
+        resetCard(cardPort);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Bắt đầu sạc';
+        toast('Không bắt đầu sạc được: ' + (e?.message || 'Lỗi không xác định'));
+      }
+    };
+  }
+}
+
+// Legacy polling cho ticket (giữ lại để tương thích)
 function startPaymentPolling(cardPort, ticketId) {
   const pollInterval = setInterval(async () => {
     try {
@@ -413,11 +621,16 @@ function resetAllCards() {
         modalBtns && (modalBtns.style.display = 'flex');
       }
       
-      // Clear polling intervals
+      // Clear polling intervals (cả session và payment)
       const pollInterval = Store.get(`paymentPolling_${p}`);
       if (pollInterval) {
         clearInterval(pollInterval);
         Store.del(`paymentPolling_${p}`);
+      }
+      const sessionPollInterval = Store.get(`sessionPolling_${p}`);
+      if (sessionPollInterval) {
+        clearInterval(sessionPollInterval);
+        Store.del(`sessionPolling_${p}`);
       }
       
       // Clear charging simulation
@@ -833,7 +1046,8 @@ const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handle
   document.getElementById(`card${p}QRSection`)?.remove();
   if (modal){ const isec = modal.querySelector('.card-input-section'); isec && (isec.style.display='block'); }
   const pollInterval = Store.get(`paymentPolling_${p}`); if (pollInterval){ clearInterval(pollInterval); Store.del(`paymentPolling_${p}`); }
+  const sessionPollInterval = Store.get(`sessionPolling_${p}`); if (sessionPollInterval){ clearInterval(sessionPollInterval); Store.del(`sessionPolling_${p}`); }
   if (p==='A') cardAButtonsVisible=false; else cardBButtonsVisible=false;
-}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, toggleCardButtons, checkPaymentStatus, cancelPayment, showChargingStats, hideChargingStats, hideFooterButtons, showFooterButtons, expandCardForChargingStats, collapseCardFromChargingStats };
+}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, toggleCardButtons, checkPaymentStatus, cancelPayment, showChargingStats, hideChargingStats, hideFooterButtons, showFooterButtons, expandCardForChargingStats, collapseCardFromChargingStats, startSessionPolling };
 for (const [k,v] of Object.entries(actionMap)) window[k] = v;
 

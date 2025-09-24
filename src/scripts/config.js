@@ -3,8 +3,11 @@
 // File này được nhúng ở mọi trang HMI trước các script khác
 
 window.HMI_CONFIG = {
-  // ĐỔI về địa chỉ backend của bạn (có thể là http://raspberry:8888 hoặc domain)
-  API_BASE_URL: 'http://localhost:8888',
+  // API endpoint cho môi trường dev Rabbit EVC
+  API_BASE_URL: 'https://dev-api.rabbitevc.vn/api/v1',
+  
+  // Cấu hình charge box
+  CHARGE_BOX_ID: 'solaz_center_root_01',
 
   // Cấu hình polling intervals
   POLL_TICKET_MS: 2500,    // poll ticket 2.5s/lần
@@ -33,6 +36,15 @@ window.HMI_CONFIG = {
   // Cấu hình payment
   PAYMENT_TIMEOUT_MS: 300000, // 5 phút timeout cho thanh toán
   PAYMENT_RETRY_MS: 5000,     // 5 giây retry cho payment status
+  
+  // Payment method mapping
+  PAYMENT_METHODS: {
+    // Cập nhật theo môi trường Rabbit EVC dev
+    // Theo yêu cầu mới: VNPAY = 4
+    VNPAY: 4,
+    MOMO: 1,
+    ZALOPAY: 3
+  },
 
   // Cấu hình charging
   CHARGING_POLL_MS: 2000,     // 2 giây poll cho trạng thái sạc
