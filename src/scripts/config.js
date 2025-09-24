@@ -7,7 +7,7 @@ window.HMI_CONFIG = {
   API_BASE_URL: 'https://dev-api.rabbitevc.vn/api/v1',
   
   // Cấu hình charge box
-  CHARGE_BOX_ID: 'solaz_center_root_01',
+  CHARGE_BOX_ID: '50',
 
   // Cấu hình polling intervals
   POLL_TICKET_MS: 2500,    // poll ticket 2.5s/lần

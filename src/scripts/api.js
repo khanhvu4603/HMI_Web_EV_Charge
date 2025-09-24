@@ -103,7 +103,7 @@ const API = {
   // API Endpoints cho HMI
 
   // Tạo prepaid session mới (API mới)
-  createPrepaidSession({ connectorId, amount, paymentMethodId = 3 }) {
+  createPrepaidSession({ connectorId, amount, paymentMethodId = 4 }) {
     return this.post('/prepaid-sessions', {
       charge_box_id: window.HMI_CONFIG.CHARGE_BOX_ID,
       connector_id: connectorId,

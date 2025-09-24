@@ -65,7 +65,13 @@
             </div>
           </div>
         </div>
-        <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
+        <button class="meta button" type="button" onclick="toggleCardButtons('A', true)">
+          <span class="shadow"></span>
+          <span class="edge"></span>
+          <div class="front">
+            <span>BẮT ĐẦU THANH TOÁN</span>
+          </div>
+        </button>
         <div class="card-buttons" id="cardAButtons" style="display: none;">
           <button class="card-btn" onclick="handleDirectPayment('A')">Sạc thanh toán trực tiếp</button>
           <button class="card-btn" onclick="handleAppPayment()">Sạc qua app Rabbit EVC</button>
@@ -186,7 +192,13 @@
             </div>
           </div>
         </div>
-        <p class="meta">MỜI QUÝ KHÁCH CẮM SẠC</p>
+        <button class="meta button" type="button" onclick="toggleCardButtons('B', true)">
+          <span class="shadow"></span>
+          <span class="edge"></span>
+          <div class="front">
+            <span>BẮT ĐẦU THANH TOÁN</span>
+          </div>
+        </button>
         <div class="card-buttons" id="cardBButtons" style="display: none;">
           <button class="card-btn" onclick="handleDirectPayment('B')">Sạc thanh toán trực tiếp</button>
           <button class="card-btn" onclick="handleAppPayment()">Sạc qua app Rabbit EVC</button>
