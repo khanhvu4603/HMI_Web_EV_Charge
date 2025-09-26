@@ -167,18 +167,23 @@ async function confirmCardDirectPayment(cardPort) {
       paymentMethodId: window.HMI_CONFIG.PAYMENT_METHODS.VNPAY // 4
     });
 
-    // Lưu session data
+    // Lưu session data tự động
     let savedSessionId = null;
     if (session?.data?.id) {
       savedSessionId = session.data.id;
       Store.setSessionId(savedSessionId);
       Store.setSessionData(session.data);
-      console.log('Session ID saved:', savedSessionId);
+      // Lưu thêm thông tin card port để payment-callback biết
+      Store.set('currentCardPort', cardPort);
+      Store.set('currentSessionId', savedSessionId);
+      console.log('Session ID saved:', savedSessionId, 'for card', cardPort);
     } else if (session?.id) {
       savedSessionId = session.id;
       Store.setSessionId(savedSessionId);
       Store.setSessionData(session);
-      console.log('Session ID saved (legacy):', savedSessionId);
+      Store.set('currentCardPort', cardPort);
+      Store.set('currentSessionId', savedSessionId);
+      console.log('Session ID saved (legacy):', savedSessionId, 'for card', cardPort);
     }
 
     // Map vnp_TxnRef -> sessionId nếu backend trả pay_url khác id
@@ -507,8 +512,36 @@ function showStartChargingButton(cardPort, sessionId) {
         btn.textContent = 'Đang bắt đầu...';
         await API.startPrepaidSession(sessionId);
         toast('Đã gửi lệnh bắt đầu sạc');
-        // Có thể điều hướng/hiển thị thông số sạc sau đó
-        resetCard(cardPort);
+        
+        // Lưu thông tin session đã bắt đầu sạc
+        if (window.Store && Store.set) {
+          Store.set('chargingSessionId', sessionId);
+          Store.set('chargingStarted', true);
+          Store.set('chargingCardPort', cardPort);
+        }
+        
+        // Hiển thị trạng thái sạc ngay lập tức
+        showChargingStats(cardPort);
+        
+        // Ẩn modal và hiển thị thông số sạc trên card
+        const modal = document.getElementById(`card${cardPort}PaymentModal`);
+        if (modal) modal.style.display = 'none';
+        
+        const card = document.querySelector(`.card[data-port="${cardPort}"]`);
+        if (card) {
+          const contentMain = card.querySelector('.content-main');
+          const meta = card.querySelector('.meta');
+          const chargingParams = document.getElementById(`card${cardPort}ChargingParams`);
+          
+          if (contentMain) contentMain.style.display = 'none';
+          if (meta) meta.style.display = 'none';
+          if (chargingParams) chargingParams.style.display = 'flex';
+        }
+        
+        // Bắt đầu polling thông số sạc từ PLC
+        if (window.plcClient && typeof window.plcClient.startPolling === 'function') {
+          window.plcClient.startPolling();
+        }
       } catch (e) {
         btn.disabled = false;
         btn.textContent = 'Bắt đầu sạc';
@@ -1028,6 +1061,45 @@ function testKeyboard() {
     console.log('Event listeners attached:', document.addEventListener.toString());
 }
 
+// ----- Kiểm tra trạng thái sạc khi load trang -----
+function checkChargingStatusOnLoad() {
+  if (!window.Store || !Store.get) return;
+  
+  const chargingStarted = Store.get('chargingStarted');
+  const chargingCardPort = Store.get('chargingCardPort');
+  const chargingSessionId = Store.get('chargingSessionId');
+  
+  if (chargingStarted && chargingCardPort && chargingSessionId) {
+    console.log('Detected charging session on page load:', {
+      cardPort: chargingCardPort,
+      sessionId: chargingSessionId
+    });
+    
+    // Ẩn nút "BẮT ĐẦU THANH TOÁN" và hiển thị thông số sạc
+    const card = document.querySelector(`.card[data-port="${chargingCardPort}"]`);
+    if (card) {
+      const contentMain = card.querySelector('.content-main');
+      const meta = card.querySelector('.meta');
+      const chargingParams = document.getElementById(`card${chargingCardPort}ChargingParams`);
+      
+      if (contentMain) contentMain.style.display = 'none';
+      if (meta) meta.style.display = 'none';
+      if (chargingParams) chargingParams.style.display = 'flex';
+      
+      // Hiển thị trạng thái sạc trong modal
+      showChargingStats(chargingCardPort);
+    }
+    
+    // Bắt đầu polling thông số sạc từ PLC
+    if (window.plcClient && typeof window.plcClient.startPolling === 'function') {
+      window.plcClient.startPolling();
+    }
+    
+    // Thông báo trạng thái sạc
+    toast(`Đang sạc ${chargingCardPort === 'A' ? 'AC' : 'DC'} - Session: ${chargingSessionId}`);
+  }
+}
+
 // ----- Expose to window -----
 const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handleDirectPayment, handleAppPayment, resetAllCards, handleGlobalReset, testKeyboard, toggleCardButtons, showCardPaymentModal, closeCardPaymentModal, confirmCardDirectPayment, resetCard: function(p){
   const card = document.querySelector(`.card[data-port="${p}"]`); if (!card) return;
@@ -1048,6 +1120,21 @@ const actionMap = { goToHome, goToTTQuaApp, goToTTTrucTiep, goToThongTin, handle
   const pollInterval = Store.get(`paymentPolling_${p}`); if (pollInterval){ clearInterval(pollInterval); Store.del(`paymentPolling_${p}`); }
   const sessionPollInterval = Store.get(`sessionPolling_${p}`); if (sessionPollInterval){ clearInterval(sessionPollInterval); Store.del(`sessionPolling_${p}`); }
   if (p==='A') cardAButtonsVisible=false; else cardBButtonsVisible=false;
-}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, toggleCardButtons, checkPaymentStatus, cancelPayment, showChargingStats, hideChargingStats, hideFooterButtons, showFooterButtons, expandCardForChargingStats, collapseCardFromChargingStats, startSessionPolling };
+}, showVirtualKeyboard, hideVirtualKeyboard, inputNumber, clearInput, backspaceInput, formatNumberWithCommas, vkEnter, handleInputKeyPress, toggleCardAButtons, toggleCardBButtons, toggleCardButtons, checkPaymentStatus, cancelPayment, showChargingStats, hideChargingStats, hideFooterButtons, showFooterButtons, expandCardForChargingStats, collapseCardFromChargingStats, startSessionPolling, checkChargingStatusOnLoad };
 for (const [k,v] of Object.entries(actionMap)) window[k] = v;
+
+// ----- Auto check charging status on page load -----
+document.addEventListener('DOMContentLoaded', function() {
+  // Delay một chút để đảm bảo tất cả scripts đã load
+  setTimeout(() => {
+    checkChargingStatusOnLoad();
+  }, 1000);
+});
+
+// Cũng check khi window load (fallback)
+window.addEventListener('load', function() {
+  setTimeout(() => {
+    checkChargingStatusOnLoad();
+  }, 1500);
+});
 

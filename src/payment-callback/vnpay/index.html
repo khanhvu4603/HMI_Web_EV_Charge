@@ -56,10 +56,36 @@
     const vnpAmount = params['vnp_Amount'] || params['amount'] || '';
     const vnpTxnRef = params['vnp_TxnRef'] || params['txnRef'] || '';
 
-    // Lấy sessionId: ưu tiên vnp_TxnRef từ VNPAY, sau đó Store, sau đó các tham số khác
-    let sessionId = vnpTxnRef || (window.Store && Store.getSessionId && Store.getSessionId()) || params['session_id'] || params['sid'] || '';
-    // Nếu có vnp_TxnRef thì lưu lại để các trang khác dùng
-    if (vnpTxnRef && window.Store && Store.setSessionId) { try { Store.setSessionId(vnpTxnRef); } catch(e){} }
+    // Lấy sessionId: ưu tiên từ Store (tự động lưu khi tạo session), sau đó vnp_TxnRef, sau đó các tham số khác
+    let sessionId = (window.Store && Store.get && Store.get('currentSessionId')) || 
+                    (window.Store && Store.getSessionId && Store.getSessionId()) || 
+                    vnpTxnRef || 
+                    params['session_id'] || 
+                    params['sid'] || '';
+    
+    // Nếu có vnp_TxnRef và chưa có sessionId từ Store, thử map từ vnpTxnMap
+    if (!sessionId && vnpTxnRef && window.Store && Store.get) {
+      try {
+        const vnpTxnMap = Store.get('vnpTxnMap') || {};
+        sessionId = vnpTxnMap[vnpTxnRef];
+        if (sessionId) {
+          console.log('Found sessionId from vnpTxnMap:', sessionId);
+        }
+      } catch(e) {
+        console.warn('Could not get vnpTxnMap:', e);
+      }
+    }
+    
+    // Nếu vẫn chưa có sessionId và có vnp_TxnRef, lưu vnp_TxnRef làm sessionId
+    if (!sessionId && vnpTxnRef && window.Store && Store.setSessionId) { 
+      try { 
+        Store.setSessionId(vnpTxnRef); 
+        sessionId = vnpTxnRef;
+        console.log('Using vnp_TxnRef as sessionId:', sessionId);
+      } catch(e) {
+        console.warn('Could not save vnp_TxnRef as sessionId:', e);
+      }
+    }
     setText('kvResp', vnpCode);
     setText('kvAmt', vnpAmount);
     setText('kvSession', sessionId);
@@ -103,6 +129,17 @@
         btnStart.disabled = true; btnStart.textContent = 'Đang bắt đầu…';
         await API.startPrepaidSession(sessionId);
         setStatus('Đã gửi lệnh bắt đầu sạc','#10b981');
+        
+        // Lưu thông tin session đã bắt đầu sạc để trang chủ biết
+        if (window.Store && Store.set) {
+          Store.set('chargingSessionId', sessionId);
+          Store.set('chargingStarted', true);
+          const cardPort = Store.get('currentCardPort');
+          if (cardPort) {
+            Store.set('chargingCardPort', cardPort);
+          }
+        }
+        
         // quay về trang chính sau 1.5s
         setTimeout(()=>{ window.location.href='../../index.html'; }, 1500);
       }catch(e){
